@@ -1,0 +1,16 @@
+{
+  "title": "v7",
+  "pages": [
+    "index",
+    "frameworks",
+    "runtimes",
+    "deployment",
+    "database",
+    "switch-to-prisma-orm",
+    "integrations",
+    "authentication",
+    "---Upgrade Prisma ORM---",
+    "[Upgrade to Prisma 8](/guides/upgrade-prisma-orm)",
+    "[ORM 6 to 8 (MongoDB)](/guides/upgrade-prisma-orm/mongodb)"
+  ]
+}

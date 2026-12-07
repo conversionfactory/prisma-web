@@ -7,7 +7,8 @@ authors:
 metaTitle: "Your Database Might Not Be the Bottleneck"
 metaDescription: "Slow APIs are not always a database problem. Here’s how request parsing, middleware, and repeated object work can become the real bottleneck before Postgres is even involved."
 metaImagePath: "/your-database-might-not-be-the-bottleneck/imgs/meta.png"
-heroImagePath: "/your-database-might-not-be-the-bottleneck/imgs/hero.jpg"
+heroImagePath: "/your-database-might-not-be-the-bottleneck/imgs/hero.svg"
+heroImageAlt: "Request composition bars for the post's slow and fast apps: the query segment is the same size in both, while the slow bar fills with middleware, URL parsing and serialization."
 ---
 
 When an API feels slow, the database is usually the first thing people blame. That makes sense because databases often do the most expensive work in the stack: filtering, joins, sorting, counts, pagination, and serialization. If a route suddenly takes 400ms, most people immediately start looking for missing indexes.
@@ -33,6 +34,8 @@ GET /dashboard/:orgId
 Some of these routes are intentionally cheap. `/health` returns a tiny response, `/app/static` returns some JSON without touching the database, and `/app/db` does one small lookup.
 
 Those cheap routes matter more than people think because they tell you how much work your app is doing before the real work even starts. If a health check feels slow, Postgres is probably not your problem.
+
+The [app and database health guide](https://www.prisma.io/compute/app-database-health-checks) separates liveness, database readiness and customer workflow checks, so a failing probe points to the layer worth investigating.
 
 ## The slow version
 
@@ -161,6 +164,8 @@ That is why cheap routes are useful. They expose the baseline cost of your appli
 ## None of this means the database does not matter
 
 Databases absolutely become bottlenecks. Bad indexes, over-fetching, giant joins, connection starvation, and inefficient pagination can all wreck performance.
+
+When the database is the slow part, the [managed Postgres query-monitoring guide](https://www.prisma.io/postgres/managed-postgres-query-monitoring) walks through finding the SQL, inspecting existing indexes and testing a focused fix.
 
 Prisma query shape matters too.
 

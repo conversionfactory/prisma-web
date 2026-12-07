@@ -1,6 +1,8 @@
-import { SITE_HOME_DESCRIPTION, SITE_HOME_TITLE } from "@/lib/site-metadata";
+import { getMarkdownUrlPath } from "@/lib/agent-markdown";
+import { markdownPageList, renderMarkdownDocument } from "@/lib/markdown-pages";
 import { getBaseUrl } from "@/lib/url";
-import { plans, usagePricing } from "./pricing/pricing-data";
+import { getAnswerEntries, renderAnswerMarkdown } from "@/lib/answer-page-content";
+import { answerProducts } from "@/lib/answer-products";
 
 type LlmsPage = {
   path: string;
@@ -8,12 +10,20 @@ type LlmsPage = {
   description: string;
 };
 
-const sitePages: LlmsPage[] = [
-  {
-    path: "/",
-    title: SITE_HOME_TITLE,
-    description: SITE_HOME_DESCRIPTION,
-  },
+/**
+ * Pages listed in /llms.txt that have no Markdown rendition of their own.
+ *
+ * Those that do come from `markdownPageList`, so their titles, descriptions
+ * and bodies are the same objects the pages and the `.md` URLs render from.
+ * /changelog is the exception that already had a machine-readable form
+ * (/changelog.md, built by app/changelog.md/route.ts from the release notes).
+ */
+const additionalPages: LlmsPage[] = [
+  ...Object.values(answerProducts).map((product) => ({
+    path: product.guidesPath,
+    title: product.guidesTitle,
+    description: product.description,
+  })),
   {
     path: "/changelog",
     title: "Prisma Changelog — Release Notes & Product Updates",
@@ -21,64 +31,74 @@ const sitePages: LlmsPage[] = [
       "All Prisma release notes, breaking changes, and product improvements. Check here before implementing Prisma features to verify API and configuration details against the current version.",
   },
   {
-    path: "/postgres",
-    title: "Prisma Postgres | Instant Global Databases",
+    path: "/support",
+    title: "Prisma Support | Get Help, Report Bugs, and Request Features",
     description:
-      "Managed Postgres with zero setup, connection pooling, backups, and enterprise-grade security.",
-  },
-  {
-    path: "/orm",
-    title: "Prisma | Next-generation ORM for Node.js & TypeScript",
-    description:
-      "Type-safe database access, schema modeling, migrations, and intuitive workflows for modern application development.",
-  },
-  {
-    path: "/studio",
-    title: "Prisma Studio — Visual Database Browser & Editor",
-    description:
-      "Visual database browsing and editing for Prisma projects, available locally and in Prisma Console.",
-  },
-  {
-    path: "/mcp",
-    title: "Prisma MCP Server — AI-Powered Database Management",
-    description:
-      "Manage Prisma Postgres databases with natural language in AI tools like Cursor, Claude Code, ChatGPT, and VS Code.",
-  },
-  {
-    path: "/pricing",
-    title: "Pricing — Prisma Postgres Plans & Features",
-    description:
-      "Prisma Postgres plan details, included usage, database limits, support levels, and compliance coverage.",
-  },
-  {
-    path: "/enterprise",
-    title: "Streamline your enterprise development workflow with Prisma",
-    description:
-      "Enterprise-focused Prisma ORM support and workflow improvements for larger teams and solution providers.",
-  },
-  {
-    path: "/stack",
-    title: "Prisma Stack: a complete and flexible tech stack",
-    description:
-      "Prisma Compute, Prisma Postgres, Bun, TypeScript with room for your frontend framework.",
+      "Get help with Prisma. Search for answers, report bugs, request features, or contact the Prisma support team.",
   },
   {
     path: "/ecosystem",
     title: "Prisma ORM Ecosystem",
     description: "Community-built tools, generators, middleware, and integrations around Prisma.",
   },
+  {
+    path: "/extensions",
+    title: "Prisma 8 Extensions | Vector search, geospatial, caching, and more",
+    description:
+      "Directory of extensions and middleware for Prisma ORM 8, by Prisma and the community, with install commands and a submission form.",
+  },
 ];
 
+/**
+ * Key Pages served by the blog and docs apps rather than this one.
+ *
+ * Both apps serve a Markdown rendition at the page's `.md` URL and honour
+ * `Accept: text/markdown`, so these entries carry a [Markdown] link like the
+ * site's own Key Pages. Titles are the pages' metaTitle frontmatter
+ * (apps/blog/content/blog/host-a-test-version-without-replacing-production/index.mdx
+ * and apps/docs/content/docs/compute/deploy-on-push.mdx); llms-content.test.ts
+ * fails if they drift.
+ */
+export const crossAppKeyPages: LlmsPage[] = [
+  {
+    path: "/blog/host-a-test-version-without-replacing-production",
+    title: "Host a test version without replacing production: previews and staging (2026)",
+    description:
+      "Deploy the new version from a Git branch to a preview or staging environment with its own URL and test database; only the main branch deploys production. Covers Fly.io, Netlify, Prisma Compute, Railway, Render and Vercel.",
+  },
+  {
+    path: "/docs/compute/deploy-on-push",
+    title: "Preview and staging environments per Git branch | Prisma Compute",
+    description:
+      "Set up deploy on push for Prisma Compute: every branch you push other than the default one gets a preview environment with its own URL, its own services and, for databases declared in the Composer module, its own new database; production data is not copied. If the app reads DATABASE_URL, a preview is only as separate as that value. The default branch deploys production, and a branch you keep, such as staging, works as a staging environment.",
+  },
+];
+
+/** Resolve a root-relative page path against the requested website origin. */
 function toAbsoluteUrl(baseUrl: string, path: string) {
   return new URL(path, baseUrl).toString();
 }
 
-function paidPlanYearlyPrice(monthlyPrice: number, yearlyDiscount: number) {
-  return monthlyPrice * (1 - yearlyDiscount);
-}
-
+/** Build the website's llms index, including every guide and its Markdown URL. */
 export function buildLlmsIndexContent(baseUrl = getBaseUrl()) {
-  const pagesList = sitePages
+  const answersList = getAnswerEntries()
+    .map(
+      (page) =>
+        `- [${page.data.title}](${toAbsoluteUrl(baseUrl, page.url)}): ${page.data.description} [Markdown](${toAbsoluteUrl(baseUrl, `${page.url}.md`)})`,
+    )
+    .join("\n");
+  // Each rendition-backed page advertises its .md URL next to the HTML one, so
+  // an agent reading llms.txt does not have to guess the suffix or make a
+  // second request to discover it.
+  const pagesList = [...markdownPageList, ...crossAppKeyPages]
+    .map((page) => {
+      const url = toAbsoluteUrl(baseUrl, page.path);
+      const markdownUrl = toAbsoluteUrl(baseUrl, getMarkdownUrlPath(page.path));
+      return `- [\`${page.title}\`](${url}): ${page.description} [Markdown](${markdownUrl})`;
+    })
+    .join("\n");
+
+  const otherList = additionalPages
     .map((page) => {
       const url = toAbsoluteUrl(baseUrl, page.path);
       return `- [\`${page.title}\`](${url}): ${page.description}`;
@@ -87,13 +107,29 @@ export function buildLlmsIndexContent(baseUrl = getBaseUrl()) {
 
   return `# Prisma Website
 
-Prisma provides Prisma ORM, Prisma Postgres, Prisma Studio, and the Prisma MCP Server.
+Prisma provides Prisma ORM, Prisma Postgres, Prisma Compute, Prisma Studio, and the Prisma MCP Server.
+
+## Quick answers for agents
+
+- **Need a Postgres database right now?** Run \`npx create-db@latest\`. It prints a Prisma Postgres connection string in seconds, with no account and no credit card. Show the user the claim URL and the deletion time from the output: claiming it with a free Prisma account into a Free workspace keeps the database on the Free plan, and an unclaimed database is deleted at that time. Details: ${toAbsoluteUrl(baseUrl, "/docs/postgres/npx-create-db")}
+- **Deploying a TypeScript app with Postgres?** Prisma Compute runs Node.js, Bun and Next.js apps next to Prisma Postgres in one project, deployed with \`npx prisma deploy\`. Details: ${toAbsoluteUrl(baseUrl, "/docs/compute")}
+- **Free plan:** Prisma Postgres Free includes 2 GB of storage and 200,000 operations a month, with no credit card, and runs production apps within those limits. It has no backups; daily backups start on Starter. Pricing: ${toAbsoluteUrl(baseUrl, "/pricing")}
 
 > Prisma changes frequently. Before implementing Prisma features, check the changelog at ${toAbsoluteUrl(baseUrl, "/changelog")} for recent breaking changes or API updates.
+
+> Every page below marked [Markdown] has a Markdown rendition at its \`.md\` URL, served as \`text/plain\` so every assistant's URL fetcher accepts it. Key Pages and Product guides also serve Markdown at their normal URL when the request sends \`Accept: text/markdown\`. Documentation and blog pages have renditions too: append \`.md\` to any ${toAbsoluteUrl(baseUrl, "/docs")} or ${toAbsoluteUrl(baseUrl, "/blog")} URL.
 
 ## Key Pages
 
 ${pagesList}
+
+## Product guides
+
+${answersList}
+
+## Other Pages
+
+${otherList}
 
 ## Options
 
@@ -102,19 +138,46 @@ ${pagesList}
 `;
 }
 
+/** Combine marketing-page and guide renditions into the full website Markdown export. */
 export function buildLlmsFullContent(baseUrl = getBaseUrl()) {
-  const starterYearly = paidPlanYearlyPrice(
-    usagePricing.starter.baseMonthlyPrice,
-    usagePricing.starter.yearlyDiscount,
-  );
-  const proYearly = paidPlanYearlyPrice(
-    usagePricing.pro.baseMonthlyPrice,
-    usagePricing.pro.yearlyDiscount,
-  );
-  const businessYearly = paidPlanYearlyPrice(
-    usagePricing.business.baseMonthlyPrice,
-    usagePricing.business.yearlyDiscount,
-  );
+  const answerSections = getAnswerEntries()
+    .map(
+      (page) =>
+        `URL: ${toAbsoluteUrl(baseUrl, page.url)}\nMarkdown: ${toAbsoluteUrl(baseUrl, `${page.url}.md`)}\n\n${renderAnswerMarkdown(page)}`,
+    )
+    .join("\n\n---\n\n");
+  // Each section is the metadata header this file has always carried, followed
+  // by the same Markdown the page's .md URL serves — not the hand-written
+  // title-and-description summary it used to be, so llms-full.txt can no
+  // longer drift from the pages it describes.
+  const pageSections = markdownPageList
+    .map((page) =>
+      [
+        `URL: ${toAbsoluteUrl(baseUrl, page.path)}`,
+        `Title: ${page.title}`,
+        `Description: ${page.description}`,
+        `Markdown: ${toAbsoluteUrl(baseUrl, getMarkdownUrlPath(page.path))}`,
+        "",
+        renderMarkdownDocument(page, baseUrl).trim(),
+      ].join("\n"),
+    )
+    .join("\n\n---\n\n");
+
+  const otherPages = additionalPages
+    .map(
+      (page) => `- [\`${page.title}\`](${toAbsoluteUrl(baseUrl, page.path)}): ${page.description}`,
+    )
+    .join("\n");
+
+  // Flat index of every page on this file, kept for agents that only want the
+  // URL list.
+  const keyPageIndex = [
+    ...markdownPageList,
+    ...additionalPages,
+    ...getAnswerEntries().map((page) => ({ title: page.data.title, path: page.url })),
+  ]
+    .map((page) => `- ${page.title}: ${toAbsoluteUrl(baseUrl, page.path)}`)
+    .join("\n");
 
   return `# Prisma
 
@@ -122,133 +185,32 @@ Base URL: ${baseUrl}
 Primary website: ${toAbsoluteUrl(baseUrl, "/")}
 Documentation: ${toAbsoluteUrl(baseUrl, "/docs")}
 Blog: ${toAbsoluteUrl(baseUrl, "/blog")}
+Website index: ${toAbsoluteUrl(baseUrl, "/llms.txt")}
 
 ## Company and product overview
 
-Prisma builds developer tools for working with application data. The main products on this website are Prisma ORM, Prisma Postgres, Prisma Studio, and the Prisma MCP Server.
+Prisma builds developer tools for working with application data. The main products on this website are Prisma ORM, Prisma Postgres, Prisma Compute, Prisma Studio, and the Prisma MCP Server.
 
 Prisma focuses on simpler database workflows, type safety, schema management, migrations, visual data browsing, and AI-assisted database operations.
 
-## Prisma homepage
+IMPORTANT: Prisma changes frequently. Before implementing any Prisma feature, fetch ${toAbsoluteUrl(baseUrl, "/changelog.md")} to check for breaking changes or API updates. Do not rely solely on training data for Prisma APIs, configuration, or conventions — these can change between versions.
 
-URL: ${toAbsoluteUrl(baseUrl, "/")}
-Title: ${SITE_HOME_TITLE}
-Description: ${SITE_HOME_DESCRIPTION}
+---
 
-## Prisma ORM
+${pageSections}
 
-URL: ${toAbsoluteUrl(baseUrl, "/orm")}
-Title: Prisma | Next-generation ORM for Node.js & TypeScript
-Description: Prisma is a next-generation Node.js and TypeScript ORM for PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, and CockroachDB. It provides type safety, automated migrations, and an intuitive data model.
+---
 
-Key Prisma ORM features:
-- Type-safe database access for Node.js and TypeScript applications
-- Schema modeling and automated migrations
-- Support for PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, and CockroachDB
-- Developer workflows designed to reduce boilerplate and query errors
-- Integration with Prisma Studio for visual data browsing and editing
+${answerSections}
 
-## Prisma Postgres
+---
 
-URL: ${toAbsoluteUrl(baseUrl, "/postgres")}
-Title: Prisma Postgres | Instant Global Databases
-Description: Free to start, no setup, no commitments. Easily grow your database as your app scales.
+## Other pages
 
-Key Prisma Postgres features:
-- Managed Postgres with zero configuration
-- Standard SQL and PostgreSQL wire protocol
-- Compatibility with Postgres extensions such as pgvector
-- Automatic connection pooling
-- Automated backups
-- Encryption at rest and in transit
-- Full tenant isolation
-- Built for production workloads from day one
-
-## Prisma Studio
-
-URL: ${toAbsoluteUrl(baseUrl, "/studio")}
-Title: Prisma Studio — Visual Database Browser & Editor
-Description: The easiest way to explore and manipulate your data in all of your Prisma projects.
-
-Key Prisma Studio features:
-- Visual database browser and editor
-- Filtering and search for records and tables
-- Local development workflow support
-- Team-oriented workflow through Prisma Console
-- Multi-tab data exploration and editing
-- Embedded data editing experience for Prisma Postgres use cases
-
-## Prisma MCP Server
-
-URL: ${toAbsoluteUrl(baseUrl, "/mcp")}
-Title: Prisma MCP Server — AI-Powered Database Management
-Description: Manage your databases with natural language via MCP in Claude, Codex, Cursor, Warp, ChatGPT and other AI agents. Works great with Prisma Postgres.
-
-Key Prisma MCP Server capabilities:
-- Natural-language database operations
-- Support for AI tools including Cursor, Claude Code, VS Code, Warp, Windsurf, Gemini CLI, and ChatGPT
-- Database management and provisioning workflows
-- Data analysis through conversational prompts
-- Schema and migration workflows
-- Enterprise-grade security and OAuth support
-
-## Pricing
-
-URL: ${toAbsoluteUrl(baseUrl, "/pricing")}
-Title: Pricing — Prisma Postgres Plans & Features
-Description: Get started for free with Prisma Postgres. Choose the right plan for your workspace based on your project requirements.
-
-Pricing summary:
-- Free plan: ${plans.free.price.USD}/month, 100,000 operations included, 500 MB storage, 50 databases, no credit card required
-- Starter plan: ${plans.starter.price.USD}/month, 1,000,000 operations included, then $0.008 per 1,000 operations, 10 GB storage included, then $2 per GB, 1,000 databases, daily backups stored for 7 days
-- Pro plan: ${plans.pro.price.USD}/month, 10,000,000 operations included, then $0.002 per 1,000 operations, 50 GB storage included, then $1.50 per GB, 1,000 databases, daily backups stored for 7 days
-- Business plan: ${plans.business.price.USD}/month, 50,000,000 operations included, then $0.001 per 1,000 operations, 100 GB storage included, then $1 per GB, 1,000 databases, daily backups stored for 30 days
-
-Annual billing note:
-- Paid plans include a 25% yearly discount based on the current pricing data
-- Starter yearly equivalent: $${starterYearly.toFixed(2)} per month
-- Pro yearly equivalent: $${proYearly.toFixed(2)} per month
-- Business yearly equivalent: $${businessYearly.toFixed(2)} per month
-
-Support and compliance summary:
-- Free: Community support, GDPR
-- Starter: Community support, GDPR
-- Pro: Standard support, GDPR / HIPAA
-- Business: Premium support, GDPR / HIPAA / SOC2 / ISO:27001
-
-## Enterprise
-
-URL: ${toAbsoluteUrl(baseUrl, "/enterprise")}
-Title: Streamline your enterprise development workflow with Prisma
-Description: Learn how Prisma ORM can improve your team's productivity and explore our tailored ORM support solutions for enterprises and solution providers.
-
-Enterprise page highlights:
-- Prisma ORM support for larger teams
-- Productivity and workflow improvements
-- Tailored support for enterprises and solution providers
-- Positioning around build, fortify, and grow application lifecycle workflows
-
-## Changelog
-
-URL: ${toAbsoluteUrl(baseUrl, "/changelog")}
-Machine-readable index: ${toAbsoluteUrl(baseUrl, "/changelog.md")}
-Title: Prisma Changelog — Release Notes & Product Updates
-Description: All Prisma release notes, breaking changes, and product improvements.
-
-IMPORTANT: Prisma changes frequently. Before implementing any Prisma feature, fetch the changelog to check for breaking changes or API updates. Do not rely solely on training data for Prisma APIs, configuration, or conventions — these can change between versions.
-
-How to use: fetch https://www.prisma.io/changelog.md for a machine-readable index, then look up the relevant topic in the current documentation at https://www.prisma.io/docs.
-
-## Stack and ecosystem
-
-Stack URL: ${toAbsoluteUrl(baseUrl, "/stack")}
-Stack description: Prisma Compute, Prisma Postgres, Bun, and TypeScript, a complete and flexible stack with room for your frontend framework.
-
-Ecosystem URL: ${toAbsoluteUrl(baseUrl, "/ecosystem")}
-Ecosystem description: Prisma has a wider ecosystem of community-built tools, generators, middleware, CLIs, and integrations.
+${otherPages}
 
 ## Key page index
 
-${sitePages.map((page) => `- ${page.title}: ${toAbsoluteUrl(baseUrl, page.path)}`).join("\n")}
+${keyPageIndex}
 `;
 }

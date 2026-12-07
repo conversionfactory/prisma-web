@@ -43,7 +43,7 @@ Accelerate, Optimize, and Studio integrate seamlessly with Prisma ORM, offering 
 ## An ORM that scales and grows with your application
 Prisma ORM pioneered the idea of type-safe ORMs and has quickly become the most popular ORM in the Node.js and TypeScript ecosystem! 
 
-Not only is it the [most downloaded TypeScript ORM on npm](https://www.prisma.io/blog/how-prisma-orm-became-the-most-downloaded-orm-for-node-js), it also is the foundation for next-generation web frameworks like [RedwoodJS](https://redwoodjs.com/) (created by GitHub co-founder Tom Preston-Werner) or rising development platforms like [Wasp](https://wasp-lang.dev/) (YC 21) and [Amplication](https://amplication.com/) (recently raised 6.6M in seed funding). 
+Not only is it the [most downloaded TypeScript ORM on npm](/how-prisma-orm-became-the-most-downloaded-orm-for-node-js), it also is the foundation for next-generation web frameworks like [RedwoodJS](https://redwoodjs.com/) (created by GitHub co-founder Tom Preston-Werner) or rising development platforms like [Wasp](https://wasp-lang.dev/) (YC 21) and [Amplication](https://amplication.com/) (recently raised 6.6M in seed funding). 
 
 ### Get started quickly with Prisma ORM
 One of the main benefits of Prisma ORM is that it’s easy to get started! We keep hearing from our community that there was virtually no learning curve thanks to the human-readable schema, easy migrations, and intuitive query API. 
@@ -139,7 +139,7 @@ const result = await prisma.user.create({
 ### TypedSQL: Flexible type-safe queries when needed
 While we saw that this intuitive, high-level API was serving the majority of  our users' needs, we also learned that there are cases when it’s beneficial to benefit from the full flexibility raw SQL provides.
 
-In our commitment to providing a great developer experience, we recently introduced [TypedSQL](https://www.prisma.io/blog/announcing-typedsql-make-your-raw-sql-queries-type-safe-with-prisma-orm)—the best way to write raw SQL and get fully typed results!
+In our commitment to providing a great developer experience, we recently introduced [TypedSQL](/announcing-typedsql-make-your-raw-sql-queries-type-safe-with-prisma-orm)—the best way to write raw SQL and get fully typed results!
 
 Just write your custom SQL query in a dedicated file…
 
@@ -204,7 +204,7 @@ That is because every serverless function will open a new connection to your dat
 
 Adding an external connection pooler on top of your database will ensure that your database doesn’t break down during periods of high traffic.
 
-> Learn more about the benefits of connection pooling in our recent article: [Saving Black Friday With Connection Pooling](https://www.prisma.io/blog/saving-black-friday-with-connection-pooling)
+> Learn more about the benefits of connection pooling in our recent article: [Saving Black Friday With Connection Pooling](/saving-black-friday-with-connection-pooling)
 > 
 
 #### Caching makes queries fast, reduces database load and saves costs
@@ -224,7 +224,7 @@ const user = await prisma.user.findMany({
   },
 })
 ```
-> You can learn more about the benefits of database caching in our recent blog post: [Speed and Savings: Caching Database Queries with Prisma Accelerate](https://www.prisma.io/blog/caching-database-queries-with-prisma-accelerate)
+> You can learn more about the benefits of database caching in our recent blog post: [Speed and Savings: Caching Database Queries with Prisma Accelerate](/caching-database-queries-with-prisma-accelerate)
 > 
 
 ### Query insights and improvements for peak performance with Optimize
@@ -259,7 +259,7 @@ Editing data directly in a database can be risky, but Prisma Studio minimizes th
 
 Prisma isn’t just for hobby projects or startups; it’s built to support the needs of mature teams and enterprise companies. With a robust suite of tools, Prisma provides comprehensive solutions that are both scalable and secure:
 
-- Compliance and Certifications: Prisma’s tools are certified for SOC2 Type II, HIPAA, GDPR, and ISO27001, ensuring they meet the highest standards for security and privacy. This makes Prisma a trusted choice for industries with stringent regulatory requirements.
+- Compliance and Certifications: Prisma’s tools are compliant with SOC2 Type II, GDPR, and ISO27001, ensuring they meet the highest standards for security and privacy. This makes Prisma a trusted choice for industries with stringent regulatory requirements. HIPAA coverage applies only to Prisma Postgres databases in a Business workspace after signing a BAA; see [HIPAA compliant database](https://www.prisma.io/postgres/hipaa) for the scope and the BAA request flow.
 - Reliability and Support: Prisma offers dedicated support, including SLAs for commercial products like Accelerate and [Prisma Postgres](https://www.prisma.io/postgres). Our enterprise customers benefit from guaranteed response times and priority assistance, ensuring minimal downtime and faster issue resolution.
 - Mature Ecosystem: With a mature, battle-tested ORM and tools that integrate seamlessly, Prisma supports enterprise-grade performance and scalability. Features like query optimization, global caching, and a visual data management interface enable teams to handle complex use cases efficiently.
 - Proven in the Enterprise: Many large-scale enterprises trust Prisma to handle their data layer needs, demonstrating its capability to support mission-critical applications with reliability and robustness.

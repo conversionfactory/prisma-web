@@ -5,6 +5,10 @@
 export function getBaseUrl(): string {
   return (
     process.env.NEXT_PUBLIC_PRISMA_URL ??
+    // Production builds must never fall through to the deployment hostname:
+    // canonicals, sitemap <loc>s, and JSON-LD @ids would silently point at a
+    // Vercel host. Same guard as apps/site.
+    (process.env.NODE_ENV === "production" ? "https://www.prisma.io" : null) ??
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ??
     "http://localhost:3002"
   );
@@ -16,6 +20,16 @@ export function normalize(urlOrPath: string) {
 }
 
 export const BLOG_PREFIX = "/blog";
+
+/** `https://www.prisma.io/` + `/docs/llms.txt` -> `https://www.prisma.io/docs/llms.txt`. */
+export function toAbsoluteUrl(baseUrl: string, path: string): string {
+  return `${baseUrl.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** A blog path as the content source reports it (`/my-post`) -> `https://www.prisma.io/blog/my-post`. */
+export function toAbsoluteBlogUrl(baseUrl: string, path: string): string {
+  return toAbsoluteUrl(baseUrl, withBlogBasePath(path));
+}
 
 export function withBlogBasePath(path: string): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;

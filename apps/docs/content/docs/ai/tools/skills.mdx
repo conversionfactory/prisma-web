@@ -7,13 +7,21 @@ metaDescription: 'Give your AI coding agent up-to-date Prisma knowledge with ins
 
 ---
 
-AI coding agents often struggle with Prisma 7 -they generate outdated v6 patterns, hallucinate APIs, and miss breaking changes like ESM-only support and required driver adapters. **Prisma Skills** fix this by giving your agent accurate, version-specific knowledge it can reference automatically.
+AI coding agents often struggle with Prisma: they generate outdated v6 patterns, hallucinate APIs, and miss breaking changes like ESM-only support and required driver adapters. **Prisma Skills** fix this by giving your agent accurate, version-specific knowledge it can reference automatically.
 
-Skills are packaged instructions that follow the open [Agent Skills](https://agentskills.io/) format. Once installed, your agent uses them whenever it detects a relevant task -no prompting required.
+Skills are packaged instructions that follow the open [Agent Skills](https://agentskills.io/) format. Once installed, your agent uses them whenever it detects a relevant task, no prompting required.
+
+Prisma ships skills from three places, matched to what you are building:
+
+| You are working with | Where the skills come from | Install command |
+| --- | --- | --- |
+| Prisma ORM v7, Prisma Postgres, Prisma Compute | [prisma/skills](https://github.com/prisma/skills) | `npx skills add prisma/skills` |
+| [Prisma ORM 8](/orm) | ships inside the `@prisma/orm-*` packages | `npx prisma@latest init` |
+| [Prisma Composer](/composer) | ships inside the `@prisma/composer` package | `npx prisma skills sync` |
 
 ## Install
 
-Add all Prisma skills to your project:
+Add all skills from the main registry to your project:
 
 ```npm
 npx skills add prisma/skills
@@ -25,9 +33,11 @@ Or install only the ones you need:
 npx skills add prisma/skills --skill prisma-client-api
 ```
 
+The Prisma ORM CLI's [`skills` commands](/cli/skills) do not install from this registry. They sync the skills that ship inside the Prisma ORM packages a project installs, so use `npx skills add prisma/skills` directly for the v7 skills above.
+
 :::note
 
-Skills are compatible with any agent that supports the [Agent Skills](https://agentskills.io/) format, including Claude Code, Cursor, and others.
+Skills are compatible with any agent that supports the [Agent Skills](https://agentskills.io/) format, including Claude Code, Cursor, Codex, Windsurf, and others.
 
 :::
 
@@ -59,34 +69,63 @@ Covers PostgreSQL, Prisma Postgres, MySQL/MariaDB, SQLite, MongoDB, SQL Server, 
 
 ### `prisma-postgres`
 
-Prisma Postgres workflows across Console, CLI, Management API, and SDK.
+Prisma Postgres workflows across Console, CLI, REST API, and SDK.
 
-Covers `npx create-db`, Console operations, programmatic provisioning via the Management API, and the `@prisma/management-api-sdk`. Use this when creating or managing Prisma Postgres databases.
+Covers `npx create-db`, Console operations, programmatic provisioning via the REST API, and the `@prisma/management-api-sdk`. Use this when creating or managing Prisma Postgres databases.
 
-## Available skills for Prisma Next
+### `prisma-postgres-setup`
 
-[Prisma Next](/orm/next) ships its own skill set, versioned with the product. Projects scaffolded with `create-prisma` install them automatically; add them to an existing project with:
+Gets a new Prisma Postgres database up and connected to your project.
+
+Covers authenticating with a service token, listing regions, creating a project and database via the REST API, obtaining a connection string, and configuring `prisma.config.ts`, the schema, and the driver adapter. Use this when setting up a database or connecting an app to Prisma Postgres.
+
+### `prisma-compute`
+
+Deploys and hosts your app on [Prisma Compute](/compute).
+
+Covers `prisma.compute.ts` and `defineComputeConfig`, the unified Prisma CLI's `service`, `project`, and `git` commands, auth and workspace selection, runtime host/port binding, and framework readiness for Next.js, Nuxt, Astro, Hono, Nest, TanStack Start, and more. Use this when deploying or hosting a Prisma app.
+
+### `prisma-driver-adapter-implementation`
+
+Helps you build a SQL driver adapter for Prisma ORM 7.
+
+Covers `SqlDriverAdapter`, `Transaction`, savepoint hooks, argument and result mapping, `DriverAdapterError` behavior, and shadow-database handling. Use this when building a new database driver adapter or debugging adapter-level transaction and error behavior.
+
+## Available skills for Prisma ORM 8 [#available-skills-for-prisma-8]
+
+[Prisma ORM](/orm) ships one skill, `prisma-8`. It travels inside the `@prisma/orm-postgres`, `@prisma/orm-sqlite`, and `@prisma/orm-mongo` packages, so the copy in your project always describes the version you installed.
+
+Projects scaffolded with `create-prisma` already have it: the scaffold runs `prisma init` for you. [`orm init`](/cli/orm-init) does not install skills; its only skill work is deleting retired skill directories. To install the skill in an existing project, or to refresh it after adding an agent runtime, use the family-level CLI:
 
 ```npm
-npx skills add prisma/prisma-next/skills
+npx prisma@latest init
 ```
+
+That sets up the skill for every agent the CLI knows: `claude` (`.claude/skills`), `cursor` (`.cursor/skills`), `agents` (`.agents/skills`, a directory several agents read), and `devin` (`.devin/skills`). Windsurf is not one of them. [`prisma skills sync`](/cli/skills) copies the skill out of the installed package into those directories, and every `prisma` command prints one line on stderr when the copies have drifted from the installed packages.
 
 | Skill | What your agent uses it for |
 | --- | --- |
-| `prisma-next` | Route a general Prisma Next question to the right skill below |
-| `prisma-next-quickstart` | First-touch setup and orientation after scaffolding |
-| `prisma-next-contract` | Edit the schema: models, relations, enums, namespaces, extensions, then emit the contract |
-| `prisma-next-queries` | Write queries in the right lane: the ORM API, the SQL query builder, or the MongoDB pipeline builder |
-| `prisma-next-runtime` | Wire `db.ts`, middleware, and environment configuration |
-| `prisma-next-migrations` | Author migrations: `db update` vs `migration plan`, and filling in data transforms |
-| `prisma-next-migration-review` | Review migrations on deploy and reconcile concurrent migration work |
-| `prisma-next-build` | Integrate with the build tool (the Vite contract-emit plugin today) |
-| `prisma-next-debug` | Read structured error envelopes (`PN-*` codes) and route to the fix |
-| `prisma-next-upgrade` | Move a project between Prisma Next releases |
-| `prisma-next-extension-upgrade` | Upgrade extension packs alongside the core |
-| `prisma-next-feedback` | File a bug or feature request, or route a question to the Prisma Discord |
+| `prisma-8` | Everything Prisma ORM: contract authoring (PSL and TypeScript builders), picking the right API for a query (the ORM API, the SQL query builder, the MongoDB pipeline builder), migrations and reviews, setting up the client (`db.ts`, middleware, `DATABASE_URL`), build-tool integration, Supabase and RLS, reading structured errors such as `MIGRATION.HASH_MISMATCH` (and the older `PN-*` codes), and upgrading an application or an extension package. Routes each task to a bundled reference file. |
 
-The Prisma Next docs reference these in each page's "Prompt your coding agent" section, with prompts that map to the page you are reading.
+Upgrading is a branch inside `prisma-8`, not a separate skill. The two flows live in its `references/upgrade-app.md` and `references/upgrade-extension.md`, and the per-transition instructions under `prisma-8/upgrading/`; the version you upgrade to carries the instructions for the transitions leading to it.
+
+If you want the skill without installing the packages, `npx skills add prisma/orm/skills#v<your-version> --skill prisma-8` still reads the repository. That is a fallback: nothing keeps a copy installed that way up to date.
+
+The Prisma ORM docs reference the `prisma-8` skill in each page's "Use with your agent" section, with prompts that map to the page you are reading.
+
+## Available skills for Prisma Composer
+
+[Prisma Composer](/composer) ships one skill, `prisma-composer-core-concepts`. It travels inside the `@prisma/composer` package, so the copy in your project always describes the version you have. The `prisma` CLI depends on `@prisma/composer`, so with npm a project that installed only `prisma` has the package too, and `skills sync` copies this skill as well. To copy the skill into the directories your agent reads:
+
+```npm
+npx prisma skills sync
+```
+
+[`npx prisma@latest init`](/cli/init) runs the same sync and also adds a `postinstall` hook that repeats it after every install and upgrade. In a package-manager workspace, run it at the workspace root; see [Skills in a workspace](/cli/skills#in-a-workspace). If the project has the Prisma ORM 7 CLI installed, write `npx prisma@latest skills sync`, because the version 7 CLI has no `skills` command.
+
+If you want the skill without installing the package, `npx skills add prisma/composer` still reads the [prisma/composer](https://github.com/prisma/composer) repository. That is a fallback: nothing keeps a copy installed that way up to date.
+
+It covers the whole Composer story: the mental model (Modules, `compute()`, `service.load()`), RPC contracts, databases, the first-party Modules for scheduled jobs, object storage, and event streams, config params and secrets, testing, and deploying with stages. Install it before your agent writes Composer code so it works from the current authoring API instead of inventing one.
 
 ## Useful commands
 

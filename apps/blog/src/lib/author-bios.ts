@@ -212,6 +212,23 @@ const AUTHOR_BIOS: AuthorBio[] = [
       { platform: "github", url: "https://github.com/Slovakian" },
     ],
   },
+  {
+    names: ["Dan Draper"],
+    bio: "Dan is the founder and CEO of CipherStash, a Sydney-based data security company building searchable encryption and data-level access control. He writes about applied cryptography, Rust, and the practical side of protecting sensitive data in production systems.",
+    socials: [
+      { platform: "x", url: "https://x.com/danieldraper" },
+      { platform: "linkedin", url: "https://www.linkedin.com/in/ddraper/" },
+      { platform: "github", url: "https://github.com/coderdan" },
+    ],
+  },
+  {
+    names: ["Kiril Urbonas"],
+    bio: "Kiril Urbonas is the founder of DevOpsNess, where he writes practical guides on DevOps, cloud and databases. He has spent more than eight years in DevOps, infrastructure and software supply chain security.",
+    socials: [
+      { platform: "linkedin", url: "https://www.linkedin.com/in/kiril-urbonas-22089017a/" },
+      { platform: "github", url: "https://github.com/kirilurbonas" },
+    ],
+  },
 ];
 
 /**

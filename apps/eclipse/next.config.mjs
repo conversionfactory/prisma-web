@@ -1,3 +1,4 @@
+import { composerBuild, composerNextConfig } from "../../composer/next-config.mjs";
 import { createMDX } from "fumadocs-mdx/next";
 
 const withMDX = createMDX();
@@ -81,7 +82,9 @@ const ContentSecurityPolicy = `
     https://googleads.g.doubleclick.net
     https://vercel.live https://vercel.com data: blob:
     https://td.doubleclick.net
-    https://raw.githubusercontent.com;
+    https://raw.githubusercontent.com
+    https://*.google-analytics.com
+    https://stats.g.doubleclick.net;
 
   connect-src 'self'
     https://ingest.promptwatch.com
@@ -130,7 +133,10 @@ const ContentSecurityPolicy = `
     https://proxy.kapa.ai
     https://hcaptcha.com
     https://*.hcaptcha.com
-    https://*.fontawesome.com;
+    https://*.fontawesome.com
+    https://*.analytics.google.com
+    https://stats.g.doubleclick.net
+    https://*.google-analytics.com;
 
   media-src 'self'
     https://*.prisma.io
@@ -151,7 +157,6 @@ const ContentSecurityPolicy = `
     https://pagead2.googlesyndication.com
     https://googleads.g.doubleclick.net
     https://td.doubleclick.net
-    https://calculator.prisma.io/
     https://ppg-pricing-calculator.vercel.app
     https://hcaptcha.com
     https://*.hcaptcha.com;
@@ -206,9 +211,12 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const config = {
+  poweredByHeader: false,
+  ...composerNextConfig,
   reactStrictMode: true,
   transpilePackages: ["@prisma/eclipse"],
-  output: "export",
+  output: composerBuild ? "standalone" : "export",
+  ...(composerBuild ? { basePath: "/eclipse", assetPrefix: "/eclipse-static" } : {}),
   images: { unoptimized: true },
   async headers() {
     return [

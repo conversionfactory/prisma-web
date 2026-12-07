@@ -10,10 +10,12 @@
     "start": "next start --port 3003",
     "check": "oxfmt . --write && oxlint . --fix",
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
-    "postinstall": "fumadocs-mdx"
+    "postinstall": "fumadocs-mdx",
+    "build:composer": "next build"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@fuma-translate/react": "^1.0.2",
     "@fumadocs/base-ui": "catalog:",
     "@fumadocs/cli": "catalog:",
     "@prisma-docs/ui": "workspace:*",
@@ -34,7 +36,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@argos-ci/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/mdx": "catalog:",

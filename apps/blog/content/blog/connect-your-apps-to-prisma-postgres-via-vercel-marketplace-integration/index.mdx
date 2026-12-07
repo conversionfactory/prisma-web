@@ -2,6 +2,7 @@
 title: "Announcing: Prisma Postgres Integration for Vercel Marketplace"
 slug: "connect-your-apps-to-prisma-postgres-via-vercel-marketplace-integration"
 date: "2025-04-24"
+updatedAt: "2026-12-02"
 authors:
   - "Nikolas Burk"
 metaTitle: "Announcing: Prisma Postgres Integration for Vercel Marketplace"
@@ -12,11 +13,13 @@ tags:
   - "announcement"
 ---
 
+> **Updated December 2026:** Prisma Postgres works with any Postgres client or ORM: Prisma ORM, Drizzle, Kysely or `node-postgres`. Prisma ORM is optional. The global cache mentioned in the original post came from Prisma Accelerate, which is being phased out; connection pooling is built into every plan. The integration now sets `DATABASE_URL` and a pooled `DATABASE_URL_POOLED` (for a database created before October 29, 2026, [add the pooled one yourself](https://www.prisma.io/docs/guides/postgres/vercel#use-the-pooled-connection-string-for-application-traffic)), and the Free plan includes 200,000 operations a month and 2 GB with no credit card.
+
 Prisma Postgres is the first serverless database without cold starts—and we’re thrilled to announce that you can now create and manage Prisma Postgres instances without leaving your Vercel Dashboard via our new [Vercel Marketplace integration](http://vercel.com/marketplace/prisma).
 
 ## Announcing: Vercel Marketplace integration for Prisma Postgres
 
-Prisma Postgres is the world's first serverless database without cold starts. It's built on a [highly-efficient unikernel architecture](https://www.prisma.io/blog/announcing-prisma-postgres-early-access), runs on bare metal for optimal speed, and also comes with built-in connection pooling, a global cache and a first-class integration with the type-safe Prisma ORM for an amazing DX.
+Prisma Postgres is the world's first serverless database without cold starts. It's built on a [highly-efficient unikernel architecture](/announcing-prisma-postgres-early-access), runs on bare metal for optimal speed, and comes with built-in connection pooling. It works with any Postgres client or ORM: Prisma ORM, Drizzle, Kysely or `node-postgres`.
 
 Designed for serverless and Edge environments, it's the perfect database companion for your apps hosted on Vercel! With our new Vercel Marketplace integration, you can provision and manage your Prisma Postgres instances directly from your Vercel Dashboard.
 
@@ -48,8 +51,10 @@ Here is what you get with our starter template:
 - CRUD operations to create, view and delete database records
 - Pagination, filtering & relations queries
 
+Prefer Drizzle or Kysely? The [Postgres + Drizzle](https://vercel.com/templates/next.js/postgres-drizzle) and [Postgres + Kysely](https://vercel.com/templates/next.js/postgres-kysely) Next.js starters use the same integration.
+
 ## What integration would you like to see next?
 
-We are hard at working bringing Prisma Postgres to your favorite environments. After [integrations for Netlify and Google's Firebase Studio (previously called IDX)](https://www.prisma.io/blog/prisma-postgres-now-in-your-favorite-environment), we are excited about this latest addition of Prisma Postgres to Vercel Marketplace.
+We are hard at working bringing Prisma Postgres to your favorite environments. After [integrations for Netlify and Google's Firebase Studio (previously called IDX)](/prisma-postgres-now-in-your-favorite-environment), we are excited about this latest addition of Prisma Postgres to Vercel Marketplace.
 
 Now we want to hear from you: Where else would you like to see a first-class integration of Prisma Postgres? Let us know on [X](https://pris.ly/x?utm_source=blog&utm_medium=vercel-marketplace-launch) or our [Discord](https://pris.ly/discord?utm_source=blog&utm_medium=vercel-marketplace-launch) so we can help you bring Prisma Postgres to your favorite environment!

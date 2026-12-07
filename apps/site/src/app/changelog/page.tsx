@@ -1,105 +1,50 @@
-import Link from "next/link";
-import { Badge } from "@prisma/eclipse";
-import {
-  getReleaseNotePreview,
-  getSortedReleaseNotes,
-} from "@/lib/changelog-source";
 import { createPageMetadata } from "@/lib/page-metadata";
-import { formatDate, formatTag } from "@/lib/format";
+import { ChangelogFeed } from "@/components/sections/changelog-feed";
+import { ChangelogHero } from "@/components/sections/changelog-hero";
+import { CtaBurst } from "@/components/sections/cta-burst";
+import { extractPreview, getChangelogEntries } from "@/lib/changelog";
+import { categoriesForTags, isHighlight, type ChangelogEntry } from "@/lib/changelog-meta";
 
 export const metadata = createPageMetadata({
-  title: "Release Notes | Prisma",
+  title: "Changelog",
   description:
-    "Track Prisma release notes, product improvements, and rollout details in one markdown-driven changelog.",
+    "New features, improvements, and fixes across Prisma ORM, Prisma Postgres, and the platform.",
   path: "/changelog",
-  ogImage: "/og/og-changelog.png",
+  ogKicker: "Changelog",
 });
 
-export default async function ChangelogPage() {
-  const entries = getSortedReleaseNotes();
-  const entriesWithPreview = await Promise.all(
-    entries.map(async (entry) => ({
-      entry,
-      summary:
-        entry.data.summary ??
-        entry.data.description ??
-        (entry.slugs[0] ? await getReleaseNotePreview(entry.slugs[0]) : null),
-    })),
-  );
+// /changelog — the redesign (spectral hero, product-area filter, colour-coded
+// timeline) driven by the live changelog content so it keeps auto-updating.
+// Entries come from the same source as the per-entry pages and the AI/GEO feed;
+// each entry's product areas are derived from its tags (see categoriesForTags), and
+// the feed is a client component, so we build the list here and pass it down.
+export default function ChangelogPage() {
+  const entries: ChangelogEntry[] = getChangelogEntries().map((entry) => {
+    const title = entry.frontmatter.headline ?? entry.frontmatter.title;
+    const categories = categoriesForTags(entry.frontmatter.tags);
+    return {
+      date: entry.frontmatter.date,
+      title,
+      description: entry.frontmatter.metaDescription ?? extractPreview(entry.content) ?? "",
+      category: categories[0],
+      categories,
+      tags: entry.frontmatter.tags?.slice(0, 3) ?? [],
+      highlight: isHighlight(title),
+      href: `/changelog/${entry.slug}`,
+    };
+  });
 
   return (
-    <main className="flex-1 w-full z-1 bg-background-default">
-      <div className="hero -mt-24 pt-40 relative">
-        <div className="absolute inset-0 pointer-events-none z-1 bg-[linear-gradient(180deg,var(--color-foreground-ppg)_0%,var(--color-background-default)_100%)] opacity-20" />
-        <section className="max-w-249 mx-auto px-4 relative z-2 flex flex-col gap-4 pb-8">
-          <div className="flex items-center gap-2 text-foreground-ppg-strong type-title-sm">
-            <i className="fa-regular fa-sparkles" aria-hidden />
-            <span>Changelog</span>
-          </div>
-          <h1 className="type-title-3xl md:type-title-4xl lg:type-title-5xl m-0 font-sans-display text-foreground-neutral">
-            The Latest News from Prisma
-          </h1>
-          <p className="m-0 max-w-[640px] text-base text-foreground-neutral md:text-lg">
-            Here you’ll find all improvements and updates we’ve made to our
-            products.
-          </p>
-        </section>
-      </div>
-
-      <section className="max-w-249 mx-auto px-4 py-8">
-        <div className="grid gap-6 mt-12 grid-cols-1">
-          {entriesWithPreview.map(({ entry, summary }) => {
-            const tags = entry.data.tags ?? [];
-            // Date-labeled entries set version to the date; showing both repeats it
-            const versionLabel =
-              entry.data.date &&
-              entry.data.version ===
-                new Date(entry.data.date).toISOString().slice(0, 10)
-                ? null
-                : entry.data.version;
-
-            return (
-              <Link
-                key={entry.url}
-                href={entry.url}
-                className="group grid overflow-hidden border-b pb-4 sm:pb-6 border-stroke-neutral gap-8"
-              >
-                <div className="order-1 flex flex-col justify-between">
-                  <div>
-                    <div className="eyebrow flex gap-2 items-center flex-wrap">
-                      {versionLabel ? (
-                        <Badge
-                          color="neutral"
-                          label={versionLabel}
-                          className="w-fit"
-                        />
-                      ) : null}
-                      {tags.length > 0 ? (
-                        <Badge
-                          color="success"
-                          label={formatTag(tags[0])}
-                          className="w-fit"
-                        />
-                      ) : null}
-                      <span className="text-xs text-foreground-neutral-weak">
-                        {formatDate(new Date(entry.data.date).toISOString())}
-                      </span>
-                    </div>
-                    <h2 className="text-foreground-neutral font-mona-sans mt-4 mb-2 text-md md:text-lg font-[650] sm:font-bold">
-                      {entry.data.title}
-                    </h2>
-                    {summary ? (
-                      <p className="text-sm text-foreground-neutral-weak line-clamp-2">
-                        {summary}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-    </main>
+    <>
+      <ChangelogHero />
+      <ChangelogFeed entries={entries} />
+      <CtaBurst
+        headline="Build on a platform that ships"
+        headlineMaxWidth="max-w-[20ch]"
+        body="Start free with the ORM, and add Postgres and Compute when you need them."
+        primaryCta={{ label: "Get started free", href: "https://console.prisma.io" }}
+        secondaryCta={{ label: "See pricing", href: "/pricing" }}
+      />
+    </>
   );
 }

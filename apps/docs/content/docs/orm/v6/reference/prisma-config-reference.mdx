@@ -123,7 +123,7 @@ Prisma Config files can be named as `prisma.config.*` or `.config/prisma.*` with
 
 ### `schema`
 
-Configures how Prisma ORM locates and loads your schema file(s). Can be a file or folder path. Relative paths are resolved relative to the `prisma.config.ts` file location. See [here](/orm/v6/prisma-schema/overview/location#multi-file-prisma-schema) for more info about schema location options.
+Configures how Prisma ORM locates and loads your schema file(s). Can be a file or folder path. Relative paths are resolved relative to the `prisma.config.ts` file location. See [Multi-file Prisma schema](/orm/v6/prisma-schema/overview/location#multi-file-prisma-schema) for more info about schema location options.
 
 | Property | Type     | Required | Default                                        |
 | -------- | -------- | -------- | ---------------------------------------------- |
@@ -416,7 +416,7 @@ export default {
 
 :::note
 
-As of [Prisma ORM v6.11.0](https://github.com/prisma/prisma/releases/tag/6.11.0), the D1 adapter has been renamed from `PrismaD1HTTP` to `PrismaD1`.
+As of [Prisma ORM v6.11.0](https://github.com/prisma/orm/releases/tag/6.11.0), the D1 adapter has been renamed from `PrismaD1HTTP` to `PrismaD1`.
 
 :::
 
@@ -592,13 +592,15 @@ export default defineConfig({
 
 #### Using Node.js v20+ or tsx with --env-file flag
 
-If using Node.js v20+ or `tsx`, you can pass a `--env-file` flag to automatically load environment variables:
+With Node.js 20.6.0 or later, you can pass an `--env-file` flag to `node` or `tsx` to load environment variables. `tsx` passes the flag on to Node.js, so it needs the same Node.js version:
 
 ```bash
-tsx --env-title=".env" src/index.ts
-tsx watch --env-title=".env" --env-title=".local.env" src/index.ts
-tsx --env-title=".env" ./prisma/seed.ts
+tsx --env-file=".env" src/index.ts
+tsx watch --env-file=".env" --env-file=".local.env" src/index.ts
+tsx --env-file=".env" ./prisma/seed.ts
 ```
+
+These commands load `.env` for the script they start, such as your application or a seed script. For Prisma CLI commands, load the file in the Prisma config file, as shown above.
 
 #### Using Bun
 
@@ -685,7 +687,7 @@ export default {
 
 In that case, your `migrations` directory must be located next to the `.prisma` file that defines the `datasource` block.
 
-For example, assuming `schema.prisma` defines the `datasource`, here's how how need to place the migrations folder:
+For example, assuming `schema.prisma` defines the `datasource`, here's where to place the migrations folder:
 
 ```
 # `migrations` and `schema.prisma` are on the same level
@@ -802,7 +804,7 @@ In Prisma ORM v7, `prisma init` generates a `prisma.config.ts` file automaticall
 This is required for Prisma to read values from your `.env` file.
 :::
 
-To load environment variables in your Prisma application, you can use the `prisma.config.ts` file along with the `env` helper from `prisma/config`. This approach provides better type safety and configuration management.
+To load environment variables in your Prisma application, you can use the `prisma.config.ts` file along with the `env` helper from `prisma/config`.
 
 1. Install the `dotenv` package:
 

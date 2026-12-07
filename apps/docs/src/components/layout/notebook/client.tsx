@@ -14,11 +14,9 @@ import {
 } from "react";
 import { useSidebar } from "../sidebar/base";
 import { ChevronDown } from "lucide-react";
-import Link from "fumadocs-core/link";
 import { usePathname } from "fumadocs-core/framework";
 import { useIsScrollTop } from "@fumadocs/base-ui/utils/use-is-scroll-top";
-import { isLinkItemVisibleOn } from "../link-item-visibility";
-import { LinkItem, type LinkItemType, type MainItemType, type MenuItemType } from "../link-item";
+import { LinkItem, type LinkItemType, type MenuItemType } from "../link-item";
 import { Popover, PopoverContent, PopoverTrigger } from "../../ui/popover";
 
 export const LayoutContext = createContext<{
@@ -86,22 +84,39 @@ export function LayoutContextProvider({
   );
 }
 
+/**
+ * The header strip: pinned under the banner, solid, and the same shape at
+ * every scroll position. It lives in the notebook grid (`[grid-area:header]`,
+ * sticky at `--fd-docs-row-1`), and its height is what `--fd-header-height`
+ * describes for the sidebar/TOC sticky math (`--fd-docs-row-2/3`).
+ */
 export function LayoutHeader(props: ComponentProps<"header">) {
   const { open } = useSidebar();
   const { isNavTransparent } = use(LayoutContext)!;
 
-  return (
-    <header data-transparent={isNavTransparent && !open} {...props}>
-      {props.children}
-    </header>
-  );
+  return <header data-transparent={isNavTransparent && !open} {...props} />;
 }
 
+/**
+ * The row container inside the strip: no margins or border of its own, so the
+ * strip is the 55px body row plus its 1px border-b, the 56px
+ * `--fd-header-height`.
+ */
+export function NavbarContainer({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("mx-auto flex w-full flex-col", className)} {...props} />;
+}
+
+/**
+ * The docs grid. Full width at every size, as in Polar's docs: the sidebar
+ * sits against the left edge and "On this page" against the right, and the
+ * page column takes the space between them, with the article centred in it
+ * (page/index.tsx). Zooming in or out keeps that shape instead of shrinking a
+ * centred box. The outer columns stay (at 0px) so the grid areas keep their
+ * names.
+ */
 export function LayoutBody({ className, style, children, ...props }: ComponentProps<"div">) {
   const { collapsed } = useSidebar();
   const sidebarEnabled = use(SidebarEnabledContext);
-  const pageCol =
-    "calc(var(--fd-layout-width,97rem) - var(--fd-sidebar-col) - var(--fd-toc-width))";
   const sidebarCol = !sidebarEnabled || collapsed ? "0px" : "var(--fd-sidebar-width)";
 
   return (
@@ -115,7 +130,7 @@ export function LayoutBody({ className, style, children, ...props }: ComponentPr
         {
           gridTemplate: `". header header header ."
         "sidebar sidebar toc-popover toc-popover ."
-        "sidebar sidebar main toc ." 1fr / minmax(min-content, 1fr) var(--fd-sidebar-col) minmax(0, ${pageCol}) var(--fd-toc-width) minmax(min-content, 1fr)`,
+        "sidebar sidebar main toc ." 1fr / 0px var(--fd-sidebar-col) minmax(0, 1fr) var(--fd-toc-width) 0px`,
           "--fd-docs-row-1": "var(--fd-banner-height, 0px)",
           "--fd-docs-row-2": "calc(var(--fd-docs-row-1) + var(--fd-header-height))",
           "--fd-docs-row-3": "calc(var(--fd-docs-row-2) + var(--fd-toc-popover-height))",
@@ -126,84 +141,15 @@ export function LayoutBody({ className, style, children, ...props }: ComponentPr
       {...props}
     >
       {children}
-    </div>
-  );
-}
-
-export function LayoutHeaderTabs({
-  links,
-  className,
-  ...props
-}: ComponentProps<"div"> & {
-  links: LinkItemType[];
-}) {
-  const items = useMemo(() => {
-    const visibleItems = links.filter(
-      (item) =>
-        item.type !== "icon" &&
-        item.type !== "custom" &&
-        item.type !== "button" &&
-        isLinkItemVisibleOn(item, "menu"),
-    );
-
-    if (
-      visibleItems.length <= 6 ||
-      visibleItems.some((item): item is Extract<LinkItemType, { type: "menu" }> => item.type === "menu")
-    ) {
-      return visibleItems;
-    }
-
-    const primaryItems = visibleItems.slice(0, 5);
-    const overflowItems = visibleItems
-      .slice(5)
-      .filter((item): item is MainItemType => "url" in item && item.type !== "menu" && item.type !== "button");
-
-    return [
-      ...primaryItems,
-      {
-        type: "menu",
-        text: "More",
-        items: overflowItems,
-      } satisfies MenuItemType,
-    ];
-  }, [links]);
-
-  return (
-    <div className={cn("flex flex-row items-end gap-6", className)} {...props}>
-      {items.map((item, i) => {
-        if ((item as any)?.type === "custom") {
-          return <span key={i}>{(item as any).children}</span>;
-        }
-
-        if ((item as any)?.type === "menu") {
-          return (
-            <NavbarLinkItemMenu
-              key={i}
-              item={item as MenuItemType}
-              className={cn(
-                "inline-flex border-b-2 border-transparent transition-colors items-center pb-1.5 font-medium gap-2 text-fd-muted-foreground text-sm text-nowrap hover:text-fd-accent-foreground",
-              )}
-            />
-          );
-        }
-
-        if ("url" in (item as any)) {
-          return (
-            <LinkItem
-              key={i}
-              item={item as any}
-              className={cn(
-                "inline-flex border-b-2 border-transparent transition-colors items-center pb-1.5 font-medium gap-2 text-fd-muted-foreground text-sm text-nowrap hover:text-fd-accent-foreground",
-                "data-[active=true]:border-fd-primary data-[active=true]:text-fd-primary",
-              )}
-            >
-              {"text" in item ? (item as any).text : null}
-            </LinkItem>
-          );
-        }
-
-        return null;
-      })}
+      {/* The page card's edge and the ground around it (global.css). */}
+      <div
+        aria-hidden="true"
+        className="docs-card-frame"
+        data-sidebar-collapsed={!sidebarEnabled || collapsed}
+      >
+        <div className="docs-card-edge" />
+        <div className="docs-card-cap" />
+      </div>
     </div>
   );
 }
@@ -223,7 +169,7 @@ export function NavbarLinkItem({
     <LinkItem
       item={item}
       className={cn(
-        "text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground data-[active=true]:text-fd-primary",
+        "text-sm text-fd-muted-foreground transition-colors duration-300 motion-reduce:transition-none hover:text-fd-foreground data-[active=true]:text-fd-primary",
         className,
       )}
       {...props}
@@ -277,7 +223,7 @@ function NavbarLinkItemMenu({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         className={cn(
-          "inline-flex items-center gap-1 text-sm text-fd-muted-foreground transition-colors hover:text-fd-accent-foreground data-[active=true]:text-fd-primary",
+          "inline-flex items-center gap-1 text-sm text-fd-muted-foreground transition-colors duration-300 motion-reduce:transition-none hover:text-fd-foreground data-[active=true]:text-fd-primary",
           active && "text-fd-primary",
           className,
         )}
@@ -302,7 +248,7 @@ function NavbarLinkItemMenu({
             >
               <NavbarLinkItem
                 item={child}
-                className="rounded-md px-3 py-2 hover:bg-fd-accent data-[active=true]:bg-fd-accent"
+                className="rounded-square px-3 py-2 hover:bg-fd-accent data-[active=true]:bg-fd-accent"
               />
             </Fragment>
           ))}

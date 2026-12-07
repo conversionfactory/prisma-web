@@ -4,44 +4,21 @@ import { authLinks, baseOptions, links } from "@/lib/layout.shared";
 import type { LinkItemType } from "@/components/layout/link-item";
 import { DocsLayout } from "@/components/layout/notebook";
 import { StatusIndicator } from "@/components/status-indicator";
-import { SidebarBannerCarousel } from "@/components/sidebar-banner";
-import { fetchOgImage } from "@/lib/og-image";
 import { cn } from "@prisma-docs/ui/lib/cn";
 import { getPageBadges } from "@/lib/page-badges";
 import { BadgeProvider, SidebarBadgeItem } from "@/components/sidebar-badge-provider";
 import { getOrmVersions } from "@/lib/version";
+import { getClientPageTree } from "@/lib/client-page-tree";
 import { VersionSwitcher } from "@/components/version-switcher";
-
-// Sidebar announcement slides — set to [] to hide the banner
-const SIDEBAR_SLIDES = [
-  {
-    title: "The Next Evolution of Prisma ORM",
-    description:
-      "Prisma Next: a full TypeScript rewrite with a new query API, SQL builder, and extensible architecture.",
-    href: "https://pris.ly/pn-anouncement",
-    gradient: "orm" as const,
-    badge: "New",
-    image: "/imgs/sidebar-banners/prisma-next.png",
-  },
-];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { nav, ...base } = baseOptions();
 
   const navbarLinks: LinkItemType[] = [...links, ...authLinks];
 
-  // Resolve OG images server-side for slides that don't have a hardcoded image
-  const slides = await Promise.all(
-    SIDEBAR_SLIDES.map(async (slide) => {
-      if (!slide.image && slide.href.startsWith("http")) {
-        const ogImage = await fetchOgImage(slide.href);
-        if (ogImage) return { ...slide, image: ogImage };
-      }
-      return slide;
-    }),
-  );
-
   const badges = Object.fromEntries(getPageBadges());
+  // Version list and available pathnames are derived here, on the server, and
+  // cross the boundary as two small arrays. Only the trimmed tree goes over.
   const ormVersions = getOrmVersions(source.pageTree);
   const pageUrls = source.getPages().map((page) => page.url);
 
@@ -53,16 +30,27 @@ export default async function Layout({ children }: { children: React.ReactNode }
         nav={{ ...nav }}
         sidebar={{
           collapsible: false,
-          banner: <VersionSwitcher versions={ormVersions} availablePathnames={pageUrls} />,
+          banner: (
+            <div className="flex flex-col gap-1.5">
+              <VersionSwitcher versions={ormVersions} availablePathnames={pageUrls} />
+            </div>
+          ),
           components: { Item: SidebarBadgeItem },
-          footer: ({ className, ...props }: ComponentProps<"div">) => (
-            <div className={cn("flex flex-col p-4 pt-2 gap-3", className)} {...props}>
-              <SidebarBannerCarousel slides={slides} />
-              <StatusIndicator />
+          // One row at the foot of the sidebar: system status on the left,
+          // then the community links and the theme toggle the layout passes in.
+          footer: ({ className, children, ...props }: ComponentProps<"div">) => (
+            <div
+              className={cn("flex flex-row items-center gap-1 px-3 pb-4 pt-2", className)}
+              {...props}
+            >
+              <div className="min-w-0 flex-1">
+                <StatusIndicator />
+              </div>
+              <div className="flex shrink-0 items-center">{children}</div>
             </div>
           ),
         }}
-        tree={source.pageTree}
+        tree={getClientPageTree(source.pageTree)}
       >
         {children}
       </DocsLayout>
