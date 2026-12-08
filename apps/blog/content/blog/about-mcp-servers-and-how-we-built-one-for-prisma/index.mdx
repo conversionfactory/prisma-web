@@ -17,6 +17,8 @@ Learn how MCP works by following the practical example of how we built the Prism
 
 ## Understanding MCP
 
+To deploy your own application tools, the [TypeScript MCP server hosting guide](https://www.prisma.io/compute/typescript-mcp-server-postgres) covers authenticated HTTP access, Postgres connections and testing the deployed service.
+
 Before diving into the technical details of how we built the Prisma MCP server, let's take a quick step back and understand MCP servers from the beginning.
 
 ### What if an LLM needs access to proprietary data or systems?
@@ -139,7 +141,7 @@ The AI tool runs the `command`, passes the `args`, and the LLM gains access to t
 
 ## Building the Prisma MCP server
 
-At Prisma, we've built the [most popular TypeScript ORM](https://www.prisma.io/blog/how-prisma-orm-became-the-most-downloaded-orm-for-node-js) and the [world's most efficient Postgres database](https://www.prisma.io/blog/announcing-prisma-postgres-early-access) running on unikernels. 
+At Prisma, we've built the [most popular TypeScript ORM](/how-prisma-orm-became-the-most-downloaded-orm-for-node-js) and the [world's most efficient Postgres database](/announcing-prisma-postgres-early-access) running on unikernels. 
 
 Naturally, we wondered how we could use MCP to simplify database workflows for developers.
 
@@ -176,7 +178,7 @@ In the case of Prisma, the LLM primarily needs access to the Prisma CLI in order
 
 ### Enabling LLMs to call Prisma CLI commands
 
-The Prisma MCP server is quite simple and lightweight—[you can explore it on GitHub](https://github.com/prisma/prisma/blob/main/packages/cli/src/mcp/MCP.ts). It has been packaged as part of the Prisma CLI and can be started with the following command:
+The Prisma MCP server is quite simple and lightweight—[you can explore it on GitHub](https://github.com/prisma/orm/blob/main/packages/cli/src/mcp/MCP.ts). It has been packaged as part of the Prisma CLI and can be started with the following command:
 
 ```shell
 prisma mcp
@@ -296,7 +298,7 @@ If you're curious to try it, paste this snippet into the MCP config section of y
   }
 }
 ```
-Or check out our [docs](https://www.prisma.io/docs/postgres/integrations/mcp-server) for specific instructions for Cursor, Windsurf, Claude, or the OpenAI Agents SDK.
+Or check out our [docs](https://www.prisma.io/docs/ai/tools/mcp-server) for specific instructions for Cursor, Windsurf, Claude, or the OpenAI Agents SDK.
 
 Once added, your AI tool will show the MCP server's status and available tools. Here's how it looks in Cursor:
 

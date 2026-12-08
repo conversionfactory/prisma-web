@@ -3,14 +3,14 @@ title: CockroachDB
 description: Guide to CockroachDB
 url: /orm/v6/overview/databases/cockroachdb
 metaTitle: CockroachDB
-metaDescription: Guide to CockroachDB
+metaDescription: "Use Prisma ORM with CockroachDB, a distributed database: what works as on PostgreSQL, what differs, and how to use native types."
 ---
 
 This guide discusses the concepts behind using Prisma ORM and CockroachDB, explains the commonalities and differences between CockroachDB and other database providers, and leads you through the process for configuring your application to integrate with CockroachDB.
 
 :::info
 
-The CockroachDB connector is generally available in versions `3.14.0` and later. It was first added as a [Preview feature](/orm/v6/reference/preview-features) in version [`3.9.0`](https://github.com/prisma/prisma/releases/tag/3.9.0) with support for Introspection, and Prisma Migrate support was added in [`3.11.0`](https://github.com/prisma/prisma/releases/tag/3.11.0).
+The CockroachDB connector is generally available in versions `3.14.0` and later. It was first added as a [Preview feature](/orm/v6/reference/preview-features) in version [`3.9.0`](https://github.com/prisma/orm/releases/tag/3.9.0) with support for Introspection, and Prisma Migrate support was added in [`3.11.0`](https://github.com/prisma/orm/releases/tag/3.11.0).
 
 :::
 
@@ -19,7 +19,7 @@ The CockroachDB connector is generally available in versions `3.14.0` and later.
 CockroachDB is a distributed database that is designed for scalability and high availability. Features include:
 
 - **Compatibility with PostgreSQL:** CockroachDB is compatible with PostgreSQL, allowing interoperability with a large ecosystem of existing products
-- **Built-in scaling:** CockroachDB comes with automated replication, failover and repair capabilities to allow easy horizontal scaling of your application
+- **Built-in scaling:** CockroachDB comes with automated replication, failover and repair capabilities to allow horizontal scaling of your application
 
 ## Commonalities with other database providers
 
@@ -67,7 +67,7 @@ model Post {
 }
 ```
 
-Notice that the `title` field has been annotated with `@db.String(200)` — this differs from PostgreSQL where the annotation would be `@db.VarChar(200)`.
+Notice that the `title` field has been annotated with `@db.String(200)`. This differs from PostgreSQL, where the annotation would be `@db.VarChar(200)`.
 
 For a full list of type mappings, see our [connector documentation](/orm/v6/overview/databases/cockroachdb#type-mapping-between-cockroachdb-and-the-prisma-schema).
 
@@ -145,7 +145,7 @@ The following table lists differences between CockroachDB and PostgreSQL:
 
 ## Type mapping limitations in CockroachDB
 
-The CockroachDB connector maps the [scalar types](/orm/v6/prisma-schema/data-model/models#scalar-fields) from the Prisma ORM [data model](/orm/v6/prisma-schema/data-model/models) to native column types. These native types are mostly the same as for PostgreSQL — see the [Native type mapping from Prisma ORM to CockroachDB](#native-type-mapping-from-prisma-orm-to-cockroachdb) for details. However, there are some limitations:
+The CockroachDB connector maps the [scalar types](/orm/v6/prisma-schema/data-model/models#scalar-fields) from the Prisma ORM [data model](/orm/v6/prisma-schema/data-model/models) to native column types. These native types are mostly the same as for PostgreSQL (see the [Native type mapping from Prisma ORM to CockroachDB](#native-type-mapping-from-prisma-orm-to-cockroachdb) for details). However, there are some limitations:
 
 | CockroachDB (Type \| Aliases) | Prisma ORM | Supported | Native database type attribute | Notes                                                                                                                      |
 | ----------------------------- | ---------- | :-------: | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
@@ -228,8 +228,8 @@ model Device {
 
 The fastest way to start using CockroachDB with Prisma ORM is to refer to our Getting Started documentation:
 
-- [Start from scratch](/prisma-orm/quickstart/cockroachdb)
-- [Add to existing project](/prisma-orm/add-to-existing-project/cockroachdb)
+- [Start from scratch](/v7/prisma-orm/quickstart/cockroachdb)
+- [Add to existing project](/v7/prisma-orm/add-to-existing-project/cockroachdb)
 
 These tutorials will take you through the process of connecting to CockroachDB, migrating your schema, and using Prisma Client.
 

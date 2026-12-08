@@ -3,10 +3,12 @@
   "defaultOpen": true,
   "pages": [
     "nextjs",
+    "remix",
     "astro",
     "nuxt",
     "sveltekit",
     "solid-start",
+    "vike",
     "react-router-7",
     "tanstack-start",
     "nestjs",

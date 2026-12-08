@@ -1,3 +1,4 @@
+import { pageContent } from "@prisma-docs/ui/lib/page-content";
 import { source } from "@/lib/source";
 import {
   normalizeProcessedMarkdown,
@@ -6,6 +7,7 @@ import {
 } from "@/lib/llm-markdown";
 import { getPageTitleText } from "@/lib/page-title";
 import { getBaseUrl, withDocsBasePath } from "@/lib/urls";
+import { getPageVersion, withVersionTitle } from "@/lib/version-metadata";
 import type { InferPageType } from "fumadocs-core/source";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -170,7 +172,7 @@ function formatRelatedPages(relatedPages: RelatedPageLink[]) {
   const links = relatedPages
     .map((page) => {
       const description = page.description ? `: ${page.description}` : "";
-      return `- [\`${page.title}\`](${page.href})${description}`;
+      return `- [${page.title}](${page.href})${description}`;
     })
     .join("\n");
 
@@ -221,9 +223,19 @@ function absolutizeInBodyLinks(markdown: string, page: DocsPage, baseUrl: string
 }
 
 export async function getLLMText(page: DocsPage) {
+  const content = await pageContent(page.data);
   const baseUrl = getBaseUrl();
+  // The processed markdown emits headings as plain "Text [#anchor]" lines; the
+  // toc's anchor→depth map lets normalizeProcessedMarkdown restore the `##`
+  // markers so agents (and parity checkers) see real headings.
+  const headingDepths = new Map<string, number>();
+  for (const item of content.toc ?? []) {
+    if (typeof item.url === "string" && item.url.startsWith("#")) {
+      headingDepths.set(item.url.slice(1), item.depth);
+    }
+  }
   const processed = absolutizeInBodyLinks(
-    normalizeProcessedMarkdown(await page.data.getText("processed")),
+    normalizeProcessedMarkdown(await content.getText("processed"), { headingDepths }),
     page,
     baseUrl,
   );
@@ -244,7 +256,14 @@ export async function getLLMText(page: DocsPage) {
       ? `\n\n${page.data.description.trim()}`
       : "";
 
-  return `# ${getPageTitleText(page.data.title, page.url)} (${withDocsBasePath(page.url)})
+  // The markdown rendition repeats the version label an agent would otherwise
+  // only see in the URL: the v6 and v7 copies of a page share their title.
+  const title = withVersionTitle(
+    getPageTitleText(page.data.title, page.url),
+    getPageVersion(page.url),
+  );
+
+  return `# ${title} (${withDocsBasePath(page.url)})
 
 ${directive}${description}
 

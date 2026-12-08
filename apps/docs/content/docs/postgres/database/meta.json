@@ -3,11 +3,12 @@
   "pages": [
     "index",
     "connecting-to-your-database",
+    "switch-from-accelerate",
     "connection-pooling",
     "query-insights",
     "backups",
+    "point-in-time-recovery",
     "postgres-extensions",
-    "serverless-driver",
-    "local-development"
+    "serverless-driver"
   ]
 }

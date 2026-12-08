@@ -7,6 +7,12 @@ metaTitle: Building with Prisma in a no-code way using Plasmic
 metaDescription: Set up the Plasmic Prisma integration, configure queries from Plasmic Studio, and connect it to your UI
 ---
 
+:::note[This guide uses Prisma ORM 7]
+
+The commands and code on this page target Prisma ORM 7, which remains fully supported. To start a new Prisma ORM 8 project, see [Create a new app with PostgreSQL](/prisma-orm/quickstart/postgresql); to add Prisma ORM 8 to an existing app, see [Add Prisma ORM to an existing PostgreSQL database](/prisma-orm/add-to-existing-project/postgresql). A Prisma ORM 8 version is not available yet: the Plasmic starter project is built on Prisma Client 7.
+
+:::
+
 ## Introduction
 
 [Plasmic](https://www.plasmic.app/) is a visual builder for React websites and applications. In this guide, you will connect Plasmic to Prisma using the [starter blog application](https://github.com/plasmicapp/plasmic-prisma-starter) and display query results in a UI created in Plasmic Studio.
@@ -15,7 +21,7 @@ Your Prisma connection credentials remain in the application environment and are
 
 ## Prerequisites
 
-- [Node.js 20 or later](https://nodejs.org/en/download/)
+- [Node.js](https://nodejs.org/en/download/) 22.12+ on 22.x, or 24+. Prisma ORM 7 also runs on 20.19+, but Node.js 20 reached end of life on 2026-04-30.
 - [pnpm](https://pnpm.io/installation)
 - A [Prisma account](https://console.prisma.io/)
 - A [Plasmic account](https://studio.plasmic.app/)
@@ -49,10 +55,12 @@ Create the local environment file from the example so the application can connec
 
 ```bash title="Terminal"
 cp .env.example .env
-pnpm dlx auth secret
+pnpm dlx auth@1.2.3 secret --copy
 ```
 
-Open `.env`, replace the placeholder `DATABASE_URL` with the connection string from the previous step, and confirm that `AUTH_SECRET` contains the generated value:
+The `pnpm dlx` command pins `auth@1.2.3`, the last release of the Auth.js CLI. Later versions of the `auth` package on npm are the Better Auth CLI. `--copy` copies the `AUTH_SECRET="..."` line to your clipboard instead of writing it to `.env.local`.
+
+Open `.env`, replace the placeholder `DATABASE_URL` with the connection string from the previous step, and replace the placeholder `AUTH_SECRET` line with the one you copied:
 
 ```text title=".env"
 DATABASE_URL="postgres://USER:PASSWORD@HOST:5432/postgres?sslmode=require"
@@ -73,7 +81,7 @@ The final command should print:
 Seeding completed.
 ```
 
-If `prisma migrate dev` reports error `P3005` because the database schema is not empty, follow the [baselining workflow](/orm/prisma-migrate/workflows/baselining) before applying migrations.
+If `prisma migrate dev` reports error `P3005` because the database schema is not empty, follow the [baselining workflow](/orm/v7/prisma-migrate/workflows/baselining) before applying migrations.
 
 ## 4. Connect your Plasmic project
 
@@ -144,4 +152,4 @@ Preview the page in Plasmic Studio. You should see the published sample posts cr
 
 - Read the detailed [Using Prisma with Plasmic](https://www.plasmic.app/blog/prisma-plasmic-integration) article for dynamic routes, write operations, authentication, and permissions.
 - Review the complete [Plasmic Prisma starter](https://github.com/plasmicapp/plasmic-prisma-starter) implementation.
-- Learn how to [filter and sort with Prisma Client](/orm/prisma-client/queries/filtering-and-sorting).
+- Learn how to [filter and sort with Prisma Client](/orm/v7/prisma-client/queries/filtering-and-sorting).

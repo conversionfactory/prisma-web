@@ -1,6 +1,6 @@
 ---
 title: Upgrade to v7
-description: Comprehensive guide for upgrading to Prisma ORM v7
+description: 'Use when an app on Prisma ORM 6 or earlier is moving to Prisma ORM 7 and staying there; to go to Prisma 8, start at Upgrade to Prisma 8'
 url: /guides/upgrade-prisma-orm/v7
 metaTitle: 'Upgrade to Prisma ORM 7'
 metaDescription: 'Guide on how to upgrade to Prisma ORM 7'
@@ -8,6 +8,12 @@ metaDescription: 'Guide on how to upgrade to Prisma ORM 7'
 ---
 
 Prisma ORM v7 introduces **breaking changes** when you upgrade from an earlier Prisma ORM version. This guide explains how this upgrade might affect your application and gives instructions on how to handle any changes.
+
+:::note[Not for an upgrade to Prisma 8]
+
+This guide is for apps staying on Prisma ORM 7. To go to Prisma 8, a [release candidate](/orm/release-status), see [Upgrade to Prisma 8](/guides/upgrade-prisma-orm). On PostgreSQL, a Prisma ORM 6 app does not need to pass through Prisma ORM 7 first.
+
+:::
 
 <details>
 <summary>Questions answered in this page</summary>
@@ -23,7 +29,7 @@ add to your project for automatic migrations.
 
 :::info
 
-If you are using MongoDB, please note that Prisma ORM v7 does not yet support MongoDB. You should continue using Prisma ORM v6 for now. Support for MongoDB is coming soon in v7.
+If you are using MongoDB, do not upgrade to Prisma ORM 7, because it has no MongoDB support. Upgrade to Prisma ORM 8 instead, where MongoDB is in early access: [Upgrade from Prisma ORM 6 to 8 on MongoDB](/guides/upgrade-prisma-orm/mongodb) walks through it.
 
 :::
 
@@ -84,7 +90,7 @@ The older `prisma-client-js` provider will be removed in future releases of Pris
 the new `prisma-client` provider which uses the new Rust-free client. This will give you faster
 queries, smaller bundle size, and require less system resources when deployed to your server.
 
-Additionally, the `output` field is now **required** in the generator block. Prisma Client will no longer be generated in `node_modules` by default. You must specify a custom output path.
+The `output` field is now **required** in the generator block. Prisma Client will no longer be generated in `node_modules` by default. You must specify a custom output path.
 
 
 ```prisma tab="Before"
@@ -116,7 +122,7 @@ import { PrismaClient } from "./generated/prisma/client";
 The import path depends on where you place your generated client. Adjust the path based on your `output` configuration and the location of the file you're importing from.
 :::
 
-Additionally other fields such as `url`, `directUrl`, and `shadowDatabaseUrl` in the `datasource` block are deprecated. You can configure them in the [Prisma Config](/orm/reference/prisma-config-reference).
+Additionally other fields such as `url`, `directUrl`, and `shadowDatabaseUrl` in the `datasource` block are deprecated. You can configure them in the [Prisma Config](/orm/v7/reference/prisma-config-reference).
 
 If you were previously using `directUrl` to run migrations then you need to pass the `directUrl` value in the `url` field of `prisma.config.ts` instead as the connection string defined in `url` is used by Prisma CLI for migrations.
 
@@ -135,7 +141,7 @@ export default defineConfig({
 ### Driver adapters
 
 The way to create a new Prisma Client has changed to require a driver adapter for all databases.
-This change aligns with the move to make the main Prisma Client as lean and open as possible. For
+This change is part of the move to make the main Prisma Client as lean and open as possible. For
 instance, if you are using Prisma Postgres, you now need the `@prisma/adapter-pg` adapter. This also
 means the signature for creating a new Prisma Client has changed slightly:
 
@@ -144,7 +150,7 @@ Connection pools have changed.
 
 Driver adapters use the connection pool settings from the underlying Node.js database driver, which may differ significantly from Prisma ORM v6 defaults. For example, the `pg` driver has no connection timeout by default (`0`), while Prisma ORM v6 used a 5-second timeout.
 
-**If you experience timeout issues after upgrading**, configure your driver adapter to match v6 behavior. See the [connection pool guide](/orm/prisma-client/setup-and-configuration/databases-connections/connection-pool#prisma-orm-v7-driver-adapter-defaults) for detailed configuration examples for each database.
+**If you experience timeout issues after upgrading**, configure your driver adapter to match v6 behavior. See the [connection pool guide](/orm/v7/prisma-client/setup-and-configuration/databases-connections/connection-pool#prisma-orm-v7-driver-adapter-defaults) for detailed configuration examples for each database.
 :::
 
 #### Before
@@ -161,6 +167,14 @@ const prisma = new PrismaClient({
 
 #### After
 
+Install the driver adapter for your database. For PostgreSQL, that is `@prisma/adapter-pg`:
+
+```npm
+npm install @prisma/adapter-pg@7
+```
+
+Then pass the adapter to `PrismaClient`:
+
 ```ts
 import { PrismaClient } from "./generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -171,7 +185,15 @@ const adapter = new PrismaPg({
 export const prisma = new PrismaClient({ adapter });
 ```
 
-If you are using SQLite, you can use the `@prisma/adapter-better-sqlite3`:
+If you are using SQLite, install `@prisma/adapter-better-sqlite3`:
+
+```npm
+npm install @prisma/adapter-better-sqlite3@7
+```
+
+With pnpm 10 or later, allow the `better-sqlite3` build script to run, as pnpm's [`approve-builds`](https://pnpm.io/cli/approve-builds) page describes for your pnpm version and workspace layout. The script installs the native binding that the adapter loads, and pnpm does not run the build scripts of dependencies until you approve them.
+
+Then pass it to `PrismaClient`:
 
 ```ts
 import { PrismaClient } from "./generated/prisma/client";
@@ -186,7 +208,16 @@ export const prisma = new PrismaClient({ adapter });
 
 ### Prisma Accelerate
 
-If you used Prisma Accelerate (including Prisma Postgres' `prisma+postgres://` URLs) in v6, keep using the Accelerate URL with the Accelerate extension. Do **not** pass the Accelerate URL to a driver adapter—`PrismaPg` expects a direct database connection string and will fail with `prisma://` or `prisma+postgres://`.
+:::warning[Accelerate retirement]
+
+Standalone Prisma Accelerate will be retired on December 1, 2026. Hosted Prisma Postgres `prisma+postgres://accelerate.prisma-data.net` connections keep working after that date, with at least 30 days' notice before a cutoff.
+
+- If the URL connects to Prisma Postgres, [switch to pooled TCP or the Prisma Postgres serverless driver](/postgres/database/switch-from-accelerate).
+- If the URL connects to another database, [keep the database and remove Accelerate](/accelerate/keep-your-database).
+
+:::
+
+If you complete the Prisma ORM 7 upgrade before removing Accelerate, you can keep the Accelerate URL and extension temporarily. Do **not** pass the Accelerate URL to a driver adapter, because `PrismaPg` expects a direct database connection string and will fail with `prisma://` or `prisma+postgres://`.
 
 1. Keep your Accelerate URL in `.env` (for example `DATABASE_URL="prisma://..."` or `prisma+postgres://...`).
 2. You can point `prisma.config.ts` directly to that same Accelerate URL for CLI operations:
@@ -203,7 +234,7 @@ export default defineConfig({
 });
 ```
 
-- If you prefer a separate direct URL for migrations, you can still use `DIRECT_DATABASE_URL` as above—but it's optional for Accelerate users.
+- If you prefer a separate direct URL for migrations, you can still use `DIRECT_DATABASE_URL` as above, but it's optional for Accelerate users.
 
 3. Instantiate Prisma Client with the Accelerate URL and extension (no adapter):
 
@@ -216,7 +247,7 @@ export const prisma = new PrismaClient({
 }).$extends(withAccelerate());
 ```
 
-If you later switch away from Accelerate to direct TCP, provide the direct URL to the appropriate driver adapter (for example `PrismaPg`) instead of `accelerateUrl`.
+Remove this temporary integration by following the transition guide that matches your database: before December 1, 2026 if it connects to your own database, or before the cutoff we'll announce at least 30 days ahead if it connects to Prisma Postgres.
 
 ### SSL certificate validation changes
 
@@ -237,7 +268,7 @@ const adapter = new PrismaPg({
 
 Or properly configure your database certificates using `node --use-openssl-ca` or by setting the `NODE_EXTRA_CA_CERTS` environment variable.
 
-For more details, see [GitHub issue #28795](https://github.com/prisma/prisma/issues/28795).
+For more details, see [GitHub issue #28795](https://github.com/prisma/orm/issues/28795).
 
 ### Environment variables
 
@@ -284,9 +315,11 @@ export default defineConfig({
 });
 ```
 
+To try the upgraded project against a database, see [Verify the upgrade](#verify-the-upgrade).
+
 ### Metrics removed
 
-The Metrics preview feature was deprecated in [Prisma ORM 6.14.0](https://github.com/prisma/prisma/releases/tag/6.14.0) and has been removed for Prisma ORM 7.0.0.
+The Metrics preview feature was deprecated in [Prisma ORM 6.14.0](https://github.com/prisma/orm/releases/tag/6.14.0) and has been removed for Prisma ORM 7.0.0.
 If you need this feature, you can use the underlying driver adapter for your database, or Client Extensions to make this information available.
 
 For example, a basic `totalQueries` counter:
@@ -369,7 +402,7 @@ No migration is required for this change. The behavior now matches Prisma ORM v6
 
 ### Client middleware removed
 
-The client middleware API has been removed. If possible, use [Client Extensions](/orm/prisma-client/client-extensions).
+The client middleware API has been removed. If possible, use [Client Extensions](/orm/v7/prisma-client/client-extensions).
 
 ```ts
 // ❌ Old (removed)
@@ -490,3 +523,19 @@ We've removed a small selection of Prisma-specific environment variables.
 - `PRISMA_CLIENT_NO_RETRY`
 - `PRISMA_MIGRATE_SKIP_GENERATE`
 - `PRISMA_MIGRATE_SKIP_SEED`
+
+## Verify the upgrade
+
+Finish the upgrade by applying your schema and running your tests against a database. If the database in `.env` cannot be reached from where you are working, Prisma CLI commands fail with `P1001` and your tests fail with a connection error such as `ECONNREFUSED`. In that case, or to keep your own database out of the check, use a temporary database. For a PostgreSQL project, [`npx create-db`](/postgres/npx-create-db) creates a temporary [Prisma Postgres](/postgres) database without an account. The temporary database is deleted after 72 hours unless you claim it with a free Prisma account, using the claim URL the command prints.
+
+The commands below write nothing to `.env`. `--url` overrides the datasource URL from the Prisma config file for that command, whichever variable the config reads, and needs Prisma ORM 7.2.0 or later. `${TEST_DATABASE_URL:?}` stops the command if the variable is empty, because `db push` ignores an empty `--url` and connects to the database from the config. The last line sets `DATABASE_URL` for the test command only. By default, `dotenv` does not replace a variable that is already set, so your client uses this value in place of the one in `.env`. If your client reads another variable, set that one on the last line.
+
+```bash
+TEST_DATABASE_URL="$(npx -y create-db@latest --quiet)" &&
+npx prisma db push --url "${TEST_DATABASE_URL:?}" &&
+DATABASE_URL="$TEST_DATABASE_URL" npm test
+```
+
+`db push` creates the tables from your Prisma schema and does not run the files in `prisma/migrations`. It prints the host it connects to, which is `db.prisma.io` for the temporary database, and then `Your database is now in sync with your Prisma schema.`
+
+Replace `npm test` with your own test command. To use another empty database, such as a local one, set `TEST_DATABASE_URL` to its connection string in place of the `create-db` call.

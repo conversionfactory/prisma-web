@@ -4,10 +4,11 @@
   "icon": "NotebookTabs",
   "pages": [
     "index",
-    "next",
+    "v7",
     "frameworks",
     "runtimes",
     "deployment",
+    "compute",
     "authentication",
     "integrations",
     "postgres",

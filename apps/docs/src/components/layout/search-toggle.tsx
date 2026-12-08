@@ -1,8 +1,8 @@
 "use client";
-import type { ComponentProps } from "react";
+import { type ComponentProps, Fragment } from "react";
 import { Search } from "lucide-react";
 import { useSearchContext } from "@fumadocs/base-ui/contexts/search";
-import { useI18n } from "@fumadocs/base-ui/contexts/i18n";
+import { useTranslations } from "@fuma-translate/react";
 import { cn } from "@prisma-docs/ui/lib/cn";
 import { type ButtonProps, buttonVariants } from "../ui/button";
 
@@ -42,21 +42,81 @@ export function SearchToggle({
 
 export function LargeSearchToggle({
   hideIfDisabled,
+  showLabel = true,
+  field,
   ...props
 }: ComponentProps<"button"> & {
   hideIfDisabled?: boolean;
+  /**
+   * Render the "Search" word next to the icon. The docs navbar turns it off so
+   * the trigger collapses to icon + shortcut, sized like the Ask AI pill
+   * beside it.
+   */
+  showLabel?: boolean;
+  /**
+   * Render as the sidebar's search field instead of a pill: this placeholder
+   * text, the shortcut as plain text ("⌘K", not one box per key), and the
+   * field filling the width its container gives it.
+   */
+  field?: { placeholder: string };
 }) {
   const { enabled, hotKey, setOpenSearch } = useSearchContext();
-  const { text } = useI18n();
+  const t = useTranslations({ note: "search trigger" });
   if (hideIfDisabled && !enabled) return null;
+
+  if (field) {
+    return (
+      <button
+        type="button"
+        data-search-full=""
+        {...props}
+        className={cn(
+          // A field, not a button: a pill with a hairline edge
+          // on the card colour, muted placeholder, and a hover that only
+          // firms the edge.
+          "inline-flex h-[30px] w-full items-center gap-2.5 rounded-full border border-stroke-neutral bg-(--shell-card) px-2.5 text-sm text-fd-muted-foreground transition-colors duration-[120ms] hover:border-fd-foreground/20 hover:duration-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary motion-reduce:transition-none",
+          props.className,
+        )}
+        onClick={() => {
+          setOpenSearch(true);
+        }}
+      >
+        <Search className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 grow truncate text-start">{field.placeholder}</span>
+        <kbd
+          // Sans, not mono: the ⌘ glyph in the mono face renders too small
+          // to read at a glance.
+          className="shrink-0 font-sans text-xs font-medium text-fd-foreground/75"
+          aria-hidden="true"
+        >
+          {/* One label for the whole shortcut: "⌘K" on Mac, "Ctrl+K" where a
+              key is named by a word rather than a glyph. */}
+          {hotKey.map((k, i) => (
+            <Fragment key={i}>
+              {i > 0 &&
+                hotKey.some((key) => typeof key.display === "string" && key.display.length > 1) &&
+                "+"}
+              {k.display}
+            </Fragment>
+          ))}
+        </kbd>
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
       data-search-full=""
+      aria-label={showLabel ? undefined : t("Search")}
       {...props}
       className={cn(
-        "inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground",
+        // The navbar's pill: hairline ring on a paper wash, kbd chips squared
+        // off inside it so the shapes read as nested rather than repeated.
+        "quiet-hover inline-flex items-center gap-2 rounded-full border border-stroke-neutral bg-fd-secondary/50 text-sm",
+        // Labelled: a wide field that stretches with its container. Unlabelled:
+        // the same 32px pill geometry as the Ask AI button.
+        showLabel ? "p-1.5 ps-3" : "h-8 px-3",
         props.className,
       )}
       onClick={() => {
@@ -64,10 +124,10 @@ export function LargeSearchToggle({
       }}
     >
       <Search className="size-4" />
-      {text.search}
+      {showLabel && t("Search")}
       <div className="ms-auto inline-flex gap-0.5">
         {hotKey.map((k, i) => (
-          <kbd key={i} className="rounded-md border bg-fd-background px-1.5">
+          <kbd key={i} className="rounded-md border border-stroke-neutral bg-fd-background px-1.5">
             {k.display}
           </kbd>
         ))}

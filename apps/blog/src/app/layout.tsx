@@ -1,24 +1,40 @@
+import "@prisma-docs/ui/search.css";
 import { Provider } from "@/components/provider";
 import { createBlogStructuredData } from "@/lib/structured-data";
 import { getBaseUrl } from "@/lib/url";
 import "./global.css";
-import { Inter, Barlow } from "next/font/google";
+import localFont from "next/font/local";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { BLOG_HOME_DESCRIPTION, BLOG_HOME_TITLE } from "@/lib/blog-metadata";
 import { FontAwesomeScript as EclipseFA } from "@prisma/eclipse";
 import { JsonLd } from "@prisma-docs/ui/components/json-ld";
 import { GoogleTagManager } from "@prisma-docs/ui/components/google-tag-manager";
+import { OpenAiPixel } from "@prisma-docs/ui/components/openai-pixel";
+import { FreebuffPixel } from "@prisma-docs/ui/components/freebuff-pixel";
+import { PromptwatchScript } from "@prisma-docs/ui/components/promptwatch-script";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+// Inter's shared Unicode-ranged CSS keeps one composite family, including
+// non-Latin text, without preloading two full font files.
+// Sora replaces Mona Sans VF as the display face. next/font/local has no
+// per-source `unicode-range`, so only the latin subset is preloaded here; the
+// latin-ext subset is served by the plain "Sora" @font-face in the package's
+// fonts.css, which sits directly behind this variable in the family stack.
+const sora = localFont({
+  src: "../../../../packages/eclipse/src/static/fonts/SoraVF-latin.woff2",
+  weight: "100 800",
+  style: "normal",
+  variable: "--font-sora",
+  display: "swap",
 });
 
-const barlow = Barlow({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-barlow",
+// Code face — unchanged by the rebrand.
+const monaSansMono = localFont({
+  src: "../../../../packages/eclipse/src/static/fonts/MonaSansMonoVF[wght].woff2",
+  variable: "--font-mona-mono",
+  display: "swap",
+  weight: "200 900",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -31,7 +47,11 @@ const blogStructuredData = createBlogStructuredData();
 
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${barlow.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${sora.variable} ${monaSansMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <JsonLd id="blog-structured-data" data={blogStructuredData} />
         {/* FontAwesome — not render-critical; explicit strategy prevents accidental beforeInteractive promotion */}
@@ -49,8 +69,14 @@ export default function Layout({ children }: LayoutProps<"/">) {
         />
         {/* Google Tag Manager — consent-gated; activates only after CookieYes analytics consent */}
         <GoogleTagManager section="blog" />
+        {/* ChatGPT ads pixel, consent-gated on the CookieYes advertisement category */}
+        <OpenAiPixel />
+        {/* Freebuff ads pixel: queue stub always, tag only with advertisement consent */}
+        <FreebuffPixel />
+        {/* Promptwatch visitor analytics — cookieless, loaded without a consent gate */}
+        <PromptwatchScript />
       </head>
-      <body className="flex flex-col min-h-screen relative">
+      <body className="relative flex min-h-screen flex-col antialiased">
         <div className="bg-blog absolute inset-0 -z-1 overflow-hidden" />
         <Provider>{children}</Provider>
       </body>
