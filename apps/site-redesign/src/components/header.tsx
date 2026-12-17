@@ -15,6 +15,7 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { adLanding } from "@/components/hide-on-routes"
 import { Logo } from "@/components/logo"
 import { siteConfig } from "@/lib/config"
 import { cn } from "@/lib/utils"
@@ -44,6 +45,10 @@ export function Header() {
   // the preview mirrors the real docs shell — search, Ask AI, social/auth.
   if (pathname === "/docs" || pathname?.startsWith("/docs/")) return null
 
+  // Ad landing pages keep the logo and swap the navigation for the page's own
+  // two CTAs (see hide-on-routes).
+  const ad = adLanding(pathname)
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       {/* one element morphs between two states: docked inside the hero wrapper
@@ -54,119 +59,135 @@ export function Header() {
           "mx-auto flex items-center justify-between rounded-full border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           floating
             ? "mt-3 h-14 max-w-[calc(100%-1.5rem)] border-black/[0.06] bg-white/85 px-5 shadow-[0_1px_2px_rgba(21,21,21,0.04),0_8px_24px_-8px_rgba(21,21,21,0.16)] backdrop-blur-md sm:max-w-4xl"
-            : "mt-5 h-16 max-w-[96rem] border-transparent bg-white/0 px-10 shadow-[0_1px_2px_rgba(21,21,21,0),0_8px_24px_-8px_rgba(21,21,21,0)] backdrop-blur-0 sm:mt-7 sm:h-[4.5rem] sm:px-16"
+            : "mt-5 h-16 max-w-[96rem] border-transparent bg-white/0 px-10 shadow-[0_1px_2px_rgba(21,21,21,0),0_8px_24px_-8px_rgba(21,21,21,0)] backdrop-blur-0 sm:mt-7 sm:h-[4.5rem] sm:px-16",
+          // ad pages carry a CTA where the menu button was, so they need the
+          // room on phones
+          ad && (floating ? "max-sm:px-3" : "max-sm:px-6")
         )}
       >
         <Logo />
 
-        <nav className="hidden md:flex items-center gap-6">
-          <NavigationMenu viewport={false}>
-            <NavigationMenuList>
-              <NavigationMenuItem>
-                <NavigationMenuTrigger className="h-auto bg-transparent p-0 text-sm font-medium text-muted-foreground hover:bg-transparent hover:text-foreground focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent">
-                  Platform
-                </NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid w-[19rem] gap-0.5">
-                    {siteConfig.platform.map(({ label, href, description }) => {
-                      const Icon = PLATFORM_ICONS[href]
-                      return (
-                        <li key={href}>
+        {ad ? (
+          <div className="flex items-center gap-1 sm:gap-3">
+            <Button variant="ghost" asChild className="spectrum-ink-text max-sm:hidden">
+              <a href={ad.secondary.href}>{ad.secondary.label}</a>
+            </Button>
+            <Button asChild className="max-sm:h-9 max-sm:px-3.5 max-sm:text-[0.8125rem]">
+              <a href={ad.primary.href}>{ad.primary.label}</a>
+            </Button>
+          </div>
+        ) : (
+          <>
+            <nav className="hidden md:flex items-center gap-6">
+              <NavigationMenu viewport={false}>
+                <NavigationMenuList>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="h-auto bg-transparent p-0 text-sm font-medium text-muted-foreground hover:bg-transparent hover:text-foreground focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-foreground data-[state=open]:hover:bg-transparent data-[state=open]:focus:bg-transparent">
+                      Platform
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="grid w-[19rem] gap-0.5">
+                        {siteConfig.platform.map(({ label, href, description }) => {
+                          const Icon = PLATFORM_ICONS[href]
+                          return (
+                            <li key={href}>
+                              <NavigationMenuLink asChild>
+                                <Link href={href} className="flex-row items-start gap-3 p-2.5">
+                                  <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border/70 bg-card">
+                                    {Icon && <Icon className="size-3.5" />}
+                                  </span>
+                                  <span className="flex flex-col gap-0.5">
+                                    <span className="text-sm font-medium text-foreground">{label}</span>
+                                    <span className="text-xs text-muted-foreground">{description}</span>
+                                  </span>
+                                </Link>
+                              </NavigationMenuLink>
+                            </li>
+                          )
+                        })}
+                        <li className="mt-1 border-t border-border/70 pt-1">
                           <NavigationMenuLink asChild>
-                            <Link href={href} className="flex-row items-start gap-3 p-2.5">
-                              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border/70 bg-card">
-                                {Icon && <Icon className="size-3.5" />}
-                              </span>
-                              <span className="flex flex-col gap-0.5">
-                                <span className="text-sm font-medium text-foreground">{label}</span>
-                                <span className="text-xs text-muted-foreground">{description}</span>
-                              </span>
+                            <Link
+                              href={siteConfig.stack.href}
+                              className="group flex-row items-center gap-1.5 p-2.5 text-sm font-medium text-foreground"
+                            >
+                              {siteConfig.stack.label}
+                              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                             </Link>
                           </NavigationMenuLink>
                         </li>
-                      )
-                    })}
-                    <li className="mt-1 border-t border-border/70 pt-1">
-                      <NavigationMenuLink asChild>
-                        <Link
-                          href={siteConfig.stack.href}
-                          className="group flex-row items-center gap-1.5 p-2.5 text-sm font-medium text-foreground"
-                        >
-                          {siteConfig.stack.label}
-                          <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                        </Link>
-                      </NavigationMenuLink>
-                    </li>
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-          {siteConfig.nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="hidden md:flex items-center gap-3">
-          <Button variant="ghost" asChild className="spectrum-ink-text">
-            <a href="https://console.prisma.io/login">Log in</a>
-          </Button>
-          <Button asChild>
-            <a href="https://console.prisma.io">Get Started</a>
-          </Button>
-        </div>
-
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild className="md:hidden">
-            <Button variant="ghost" size="icon">
-              <Menu className="h-5 w-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-[300px]" aria-describedby={undefined}>
-            <SheetTitle className="sr-only">Menu</SheetTitle>
-            <nav className="mt-8 flex flex-col gap-4 px-5 pb-6 text-left">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Platform
-              </p>
-              {[...siteConfig.platform, siteConfig.stack].map((item) => (
+                      </ul>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                </NavigationMenuList>
+              </NavigationMenu>
+              {siteConfig.nav.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="text-lg font-medium"
-                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {item.label}
                 </Link>
               ))}
-              <div className="border-t pt-4 flex flex-col gap-4">
-                {siteConfig.nav.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="text-lg font-medium"
-                    onClick={() => setOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-              <div className="flex flex-col gap-2 mt-4 pt-4 border-t">
-                <Button variant="outline" asChild>
-                  <a href="https://console.prisma.io/login">Log in</a>
-                </Button>
-                <Button asChild>
-                  <a href="https://console.prisma.io">Get Started</a>
-                </Button>
-              </div>
             </nav>
-          </SheetContent>
-        </Sheet>
+
+            <div className="hidden md:flex items-center gap-3">
+              <Button variant="ghost" asChild className="spectrum-ink-text">
+                <a href="https://console.prisma.io/login">Log in</a>
+              </Button>
+              <Button asChild>
+                <a href="https://console.prisma.io">Get Started</a>
+              </Button>
+            </div>
+
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild className="md:hidden">
+                <Button variant="ghost" size="icon">
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px]" aria-describedby={undefined}>
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <nav className="mt-8 flex flex-col gap-4 px-5 pb-6 text-left">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Platform
+                  </p>
+                  {[...siteConfig.platform, siteConfig.stack].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="text-lg font-medium"
+                      onClick={() => setOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                  <div className="border-t pt-4 flex flex-col gap-4">
+                    {siteConfig.nav.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="text-lg font-medium"
+                        onClick={() => setOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-2 mt-4 pt-4 border-t">
+                    <Button variant="outline" asChild>
+                      <a href="https://console.prisma.io/login">Log in</a>
+                    </Button>
+                    <Button asChild>
+                      <a href="https://console.prisma.io">Get Started</a>
+                    </Button>
+                  </div>
+                </nav>
+              </SheetContent>
+            </Sheet>
+          </>
+        )}
       </div>
     </header>
   )

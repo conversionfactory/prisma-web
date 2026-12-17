@@ -1,3 +1,4 @@
+import { CheckBold } from "@/components/icons/forma";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
@@ -8,11 +9,14 @@ import { cn } from "@/lib/utils";
 export function ProductNarrative({
   headline,
   paragraphs,
+  points,
   illustration,
   centerText = false,
 }: {
   headline: string;
   paragraphs: string[];
+  /** A checklist under the paragraphs, for copy written as bullets (/hipaa). */
+  points?: string[];
   illustration: React.ReactNode;
   /** Vertically centre the copy against a full-height (e.g. square) graphic. */
   centerText?: boolean;
@@ -43,6 +47,21 @@ export function ProductNarrative({
               </Reveal>
             ))}
           </div>
+          {points?.length ? (
+            <Reveal delay={0.2}>
+              <ul className="mt-7 flex flex-col gap-3">
+                {points.map((point, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-3 text-pretty text-[0.9375rem] font-semibold leading-relaxed text-foreground"
+                  >
+                    <CheckBold className="mt-1 size-4 shrink-0 text-prism-cyan-500" aria-hidden />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ) : null}
         </div>
 
         {/* min-w-0: grid items default to min-width:auto, so without it the
