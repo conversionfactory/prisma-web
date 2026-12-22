@@ -6,13 +6,13 @@ import type { Plan } from "@/components/sections/pricing-plans";
 // Landing Page - Copy", toggle V1. Don't add or rewrite words here.
 
 // Destinations. Sign-up follows the site-wide convention (every "Get started"
-// goes to the Console). The BAA pages and the Security & Compliance page have
-// no supplied URL yet, so they point at "#" until Prisma confirms them.
+// goes to the Console). The BAA and Security & Compliance links were confirmed
+// by Prisma on PR #31 (2026-12-22).
 export const LINKS = {
   signUp: "https://console.prisma.io",
-  baa: "#", // TBC: standard BAA page
-  baaPdf: "#", // TBC: BAA PDF
-  security: "#", // TBC: Security & Compliance page
+  baa: "https://www.prisma.io/legal/baa",
+  baaPdf: "https://www.prisma.io/legal/prisma-hipaa-baa-sample.pdf",
+  security: "https://www.prisma.io/legal/security-and-compliance",
   trustCenter: "https://trust.prisma.io/",
   compliance: "mailto:compliance@prisma.io",
   privacy: "/privacy",
@@ -76,9 +76,8 @@ export const providers = {
     { label: "Starting price a month", values: ["$129", "$599", "$499"] },
     { label: "Extra HIPAA fees", values: ["None", "HIPAA add-on", "Plus 20% on usage"] },
   ],
-  // "[date]" is a placeholder in the approved copy — left as written until the
-  // prices are checked and dated.
-  footnote: "Prices checked [date]. See each provider's pricing page for current details.",
+  // Date confirmed by Prisma on PR #31; the approved copy had "[date]".
+  footnote: "Prices checked 22 December 2026. See each provider's pricing page for current details.",
 };
 
 const A = "font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground";
