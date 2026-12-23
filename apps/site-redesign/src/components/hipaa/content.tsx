@@ -9,7 +9,7 @@ import type { Plan } from "@/components/sections/pricing-plans";
 // goes to the Console). The BAA and Security & Compliance links were confirmed
 // by Prisma on PR #31 (2026-12-22).
 export const LINKS = {
-  signUp: "https://console.prisma.io",
+  signUp: "https://console.prisma.io/sign-up",
   baa: "https://www.prisma.io/legal/baa",
   baaPdf: "https://www.prisma.io/legal/prisma-hipaa-baa-sample.pdf",
   security: "https://www.prisma.io/legal/security-and-compliance",
@@ -77,10 +77,12 @@ export const providers = {
     { label: "Extra HIPAA fees", values: ["None", "HIPAA add-on", "Plus 20% on usage"] },
   ],
   // Date confirmed by Prisma on PR #31; the approved copy had "[date]".
-  footnote: "Prices checked 22 December 2026. See each provider's pricing page for current details.",
+  footnote:
+    "Prices checked 22 December 2026. See each provider's pricing page for current details.",
 };
 
-const A = "font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground";
+const A =
+  "font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground";
 
 export const steps = {
   headline: "Get your BAA in 4 steps",
@@ -107,7 +109,9 @@ export const steps = {
       step: "2",
       name: "Sign up and upgrade to Business",
       body: (
-        <p>Create your account, then upgrade your workspace to Business ($129/mo) in the Console.</p>
+        <p>
+          Create your account, then upgrade your workspace to Business ($129/mo) in the Console.
+        </p>
       ),
     },
     {
