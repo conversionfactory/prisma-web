@@ -3,6 +3,7 @@ import { Agentation } from "agentation"
 import { Inter, Sora } from "next/font/google"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { HideOnAdLanding } from "@/components/hide-on-routes"
 import { ThemeProvider } from "@/components/theme-provider"
 import { siteConfig } from "@/lib/config"
 import "./globals.css"
@@ -65,7 +66,9 @@ export default function RootLayout({
         <ThemeProvider>
           <Header />
           <main className="min-h-screen">{children}</main>
-          <Footer />
+          <HideOnAdLanding>
+            <Footer />
+          </HideOnAdLanding>
           {/* Dev-only annotation toolbar; tree-shaken out of production builds */}
           {process.env.NODE_ENV === "development" && <Agentation />}
         </ThemeProvider>

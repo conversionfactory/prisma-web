@@ -82,6 +82,66 @@ const PLANS = [
   },
 ];
 
+export type Plan = {
+  name: string;
+  price: string;
+  note: string | null;
+  features: string[];
+  cta: string;
+  href: string;
+  popular: boolean;
+  /** Draw the spectrum border without the "Most popular" marker — a page
+      showing a single plan (/hipaa) has nothing for it to be popular against. */
+  marker?: boolean;
+};
+
+// One plan card. Shared with /hipaa, which shows Business on its own.
+export function PlanCard({ plan }: { plan: Plan }) {
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col rounded-2xl border bg-white p-6 sm:p-7",
+        plan.popular
+          ? "spectrum-border spectrum-border-on border-transparent shadow-[0_1px_2px_rgba(21,21,21,0.04),0_24px_48px_-24px_rgba(21,21,21,0.25)]"
+          : "border-black/[0.06]",
+      )}
+    >
+      {plan.popular && plan.marker !== false && (
+        <Marker className="absolute -top-3 left-1/2 -translate-x-1/2">Most popular</Marker>
+      )}
+      <p className="text-sm font-semibold text-foreground">{plan.name}</p>
+      <p className="mt-4 font-heading text-4xl font-medium tracking-tight text-foreground">
+        {plan.price}
+        <span className="ml-1 text-base font-normal text-muted-foreground">/ month</span>
+      </p>
+      {plan.note && <p className="mt-2.5 text-sm text-muted-foreground">{plan.note}</p>}
+      <ul className="mt-6 space-y-3 border-t border-black/[0.06] pt-6">
+        {plan.features.map((feature) => (
+          <li key={feature} className="flex gap-2.5 text-sm leading-relaxed text-foreground">
+            <CheckBold className="mt-0.5 size-4 shrink-0 text-prism-cyan-500" aria-hidden />
+            {feature}
+          </li>
+        ))}
+      </ul>
+      {/* plan.blurb is deliberately not rendered — see the note on PLANS */}
+      <div className="mt-8 flex flex-1 items-end">
+        {/* Brand CTAs, not the shadcn pair: the recommended plan gets
+            the prismatic fill, the rest the spectrum-on-hover outline,
+            so only one CTA in the row reads as primary. */}
+        {plan.popular ? (
+          <PrismButton href={plan.href} fullWidth>
+            {plan.cta}
+          </PrismButton>
+        ) : (
+          <PrismButtonOutline href={plan.href} className="w-full">
+            {plan.cta}
+          </PrismButtonOutline>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Renders bare — no <section>, no gutter, no max-width. These cards live inside
 // the hero panel (PricingHero takes them as children), which already provides
 // all three. Rendering it standalone would have no horizontal padding.
@@ -90,48 +150,7 @@ export function PricingPlans() {
     <>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {PLANS.map((plan) => (
-          <div
-            key={plan.name}
-            className={cn(
-              "relative flex flex-col rounded-2xl border bg-white p-6 sm:p-7",
-              plan.popular
-                ? "spectrum-border spectrum-border-on border-transparent shadow-[0_1px_2px_rgba(21,21,21,0.04),0_24px_48px_-24px_rgba(21,21,21,0.25)]"
-                : "border-black/[0.06]",
-            )}
-          >
-            {plan.popular && (
-              <Marker className="absolute -top-3 left-1/2 -translate-x-1/2">Most popular</Marker>
-            )}
-            <p className="text-sm font-semibold text-foreground">{plan.name}</p>
-            <p className="mt-4 font-heading text-4xl font-medium tracking-tight text-foreground">
-              {plan.price}
-              <span className="ml-1 text-base font-normal text-muted-foreground">/ month</span>
-            </p>
-            {plan.note && <p className="mt-2.5 text-sm text-muted-foreground">{plan.note}</p>}
-            <ul className="mt-6 space-y-3 border-t border-black/[0.06] pt-6">
-              {plan.features.map((feature) => (
-                <li key={feature} className="flex gap-2.5 text-sm leading-relaxed text-foreground">
-                  <CheckBold className="mt-0.5 size-4 shrink-0 text-prism-cyan-500" aria-hidden />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            {/* plan.blurb is deliberately not rendered — see the note on PLANS */}
-            <div className="mt-8 flex flex-1 items-end">
-              {/* Brand CTAs, not the shadcn pair: the recommended plan gets
-                    the prismatic fill, the rest the spectrum-on-hover outline,
-                    so only one CTA in the row reads as primary. */}
-              {plan.popular ? (
-                <PrismButton href={plan.href} fullWidth>
-                  {plan.cta}
-                </PrismButton>
-              ) : (
-                <PrismButtonOutline href={plan.href} className="w-full">
-                  {plan.cta}
-                </PrismButtonOutline>
-              )}
-            </div>
-          </div>
+          <PlanCard key={plan.name} plan={plan} />
         ))}
       </div>
 
